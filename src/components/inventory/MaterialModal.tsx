@@ -7,19 +7,27 @@ interface MaterialModalProps {
   isOpen: boolean;
   onClose: () => void;
   materialToEdit?: Material | null;
+  defaultCategory?: string;
 }
 
 export const MaterialModal: React.FC<MaterialModalProps> = ({
   isOpen,
   onClose,
   materialToEdit,
+  defaultCategory,
 }) => {
-  const { addMaterial, updateMaterial, suppliers } = useApp();
+  const { addMaterial, updateMaterial, suppliers, categories } = useApp();
+
+  const fallbackCategory =
+    defaultCategory ||
+    categories.find((c) => !c.isSystem)?.name ||
+    categories[0]?.name ||
+    "Uncategorized";
 
   const [code, setCode] = useState("");
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
-  const [category, setCategory] = useState<Material["category"]>("Seating");
+  const [category, setCategory] = useState<string>(() => fallbackCategory);
   const [brand, setBrand] = useState("");
   const [model, setModel] = useState("");
   const [unitOfMeasure, setUnitOfMeasure] = useState<Material["unitOfMeasure"]>("pcs");
@@ -73,10 +81,11 @@ export const MaterialModal: React.FC<MaterialModalProps> = ({
       setCode(`SKU-${Date.now().toString().slice(-4)}`);
       setName("");
       setDescription("");
+      setCategory(fallbackCategory);
       setBrand("ProStage");
       setModel("Standard");
     }
-  }, [materialToEdit, isOpen]);
+  }, [materialToEdit, isOpen, defaultCategory]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -167,19 +176,17 @@ export const MaterialModal: React.FC<MaterialModalProps> = ({
             <label className="block text-xs font-bold text-gray-700 uppercase mb-1">Category</label>
             <select
               value={category}
-              onChange={(e) => setCategory(e.target.value as Material["category"])}
+              onChange={(e) => setCategory(e.target.value)}
               className="w-full text-xs font-medium border border-gray-300 rounded-lg p-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 outline-none"
             >
-              <option value="Seating">Seating</option>
-              <option value="Tables">Tables</option>
-              <option value="Lighting">Lighting</option>
-              <option value="Audio & Sound">Audio & Sound</option>
-              <option value="Visual & Displays">Visual & Displays</option>
-              <option value="Structures & Tents">Structures & Tents</option>
-              <option value="Staging & Truss">Staging & Truss</option>
-              <option value="Power & Climate">Power & Climate</option>
-              <option value="Tableware">Tableware</option>
-              <option value="Decor & Drapery">Decor & Drapery</option>
+              {categories.map((cat) => (
+                <option key={cat.id} value={cat.name}>
+                  {cat.name}
+                </option>
+              ))}
+              {!categories.some((cat) => cat.name === category) && category && (
+                <option value={category}>{category}</option>
+              )}
             </select>
           </div>
 

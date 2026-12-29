@@ -13,15 +13,17 @@ import BillingView from "./components/billing/BillingView";
 import MaintenanceView from "./components/maintenance/MaintenanceView";
 import ReportsView from "./components/dashboard/ReportsView";
 import UsersRolesView from "./components/admin/UsersRolesView";
+import CategoryManagementView from "./components/inventory/CategoryManagementView";
 import MaterialModal from "./components/inventory/MaterialModal";
 import RentalReservationModal from "./components/rentals/RentalReservationModal";
 
 function AppContent() {
-  const { toast, currentUser } = useApp();
+  const { toast, currentUser, can } = useApp();
   const [activeModule, setActiveModule] = useState<string>("Dashboard");
   const [globalSearch, setGlobalSearch] = useState<string>("");
 
   const isStockManager = currentUser.role === "stock_manager";
+  const canManageCategories = can("manage_categories");
 
   // Prevent stock manager from accessing restricted modules
   useEffect(() => {
@@ -40,6 +42,13 @@ function AppContent() {
       }
     }
   }, [isStockManager, activeModule]);
+
+  // Restrict admin and general management modules
+  useEffect(() => {
+    if (activeModule === "Categories" && !canManageCategories) {
+      setActiveModule("Dashboard");
+    }
+  }, [activeModule, canManageCategories]);
 
   // Global Quick Modals
   const [isAddMaterialOpen, setIsAddMaterialOpen] = useState<boolean>(false);
@@ -73,7 +82,7 @@ function AppContent() {
             />
           )}
 
-          {activeModule === "Inventory" && <InventoryView />}
+          {activeModule === "Inventory" && <InventoryView onNavigate={setActiveModule} />}
 
           {activeModule === "Rentals" && <RentalsView />}
 
@@ -90,6 +99,8 @@ function AppContent() {
           {activeModule === "Reports" && !isStockManager && <ReportsView />}
 
           {activeModule === "Users" && !isStockManager && <UsersRolesView />}
+
+          {activeModule === "Categories" && canManageCategories && <CategoryManagementView />}
         </main>
       </div>
 

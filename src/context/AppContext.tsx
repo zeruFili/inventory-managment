@@ -18,8 +18,10 @@ import {
   DeliveryStatus,
   MaterialCondition,
   IndividuallyTrackedItem,
+  MaterialCategory,
 } from "../types";
 import {
+  initialCategories,
   initialMaterials,
   initialCustomers,
   initialSuppliers,
@@ -48,11 +50,13 @@ export type Permission =
   | "manage_rentals"
   | "manage_sales"
   | "manage_maintenance"
+  | "manage_categories"
   | "view_executive_dashboard";
 
 interface AppContextType {
   currentUser: User;
   users: User[];
+  categories: MaterialCategory[];
   materials: Material[];
   stockMovements: StockMovement[];
   customers: Customer[];
@@ -91,6 +95,11 @@ interface AppContextType {
   addMaterial: (material: Omit<Material, "id" | "createdAt" | "createdBy" | "modifiedAt" | "modifiedBy">) => void;
   updateMaterial: (id: string, updates: Partial<Material>) => void;
   archiveMaterial: (id: string) => void;
+  addCategory: (data: { name: string; description?: string }) => MaterialCategory | null;
+  updateCategory: (categoryId: string, updates: { name?: string; description?: string }) => boolean;
+  deleteCategory: (categoryId: string) => boolean;
+  assignMaterialsToCategory: (materialIds: string[], categoryName: string) => number;
+  removeMaterialFromCategory: (materialId: string) => boolean;
   updateIndividualItem: (
     materialId: string,
     serialNumber: string,
@@ -186,6 +195,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const [users, setUsers] = useState<User[]>(initialUsers);
   const defaultUser = initialUsers.find((u) => u.role === "stock_manager") || initialUsers[0];
   const [currentUser, setCurrentUser] = useState<User>(defaultUser);
+  const [categories, setCategories] = useState<MaterialCategory[]>(initialCategories);
   const [materials, setMaterials] = useState<Material[]>(initialMaterials);
   const [stockMovements, setStockMovements] = useState<StockMovement[]>(initialStockMovements);
   const [customers, setCustomers] = useState<Customer[]>(initialCustomers);
@@ -446,6 +456,290 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     );
     logAudit("ARCHIVE_MATERIAL", "Inventory", id, `Archived material: ${mat.name}. Historical transactions preserved.`);
     showToast(`Material "${mat.name}" archived.`);
+  };
+
+  // Category Management
+  const addCategory = (data: { name: string; description?: string }): MaterialCategory | null => {
+    if (!can("manage_categories")) {
+      showToast("Only administrators and general management can manage categories.", "error");
+      return null;
+    }
+    const name = data.name.trim();
+    if (!name) {
+      showToast("Category name is required.", "warning");
+      return null;
+    }
+    if (categories.some((c) => c.name.toLowerCase() === name.toLowerCase())) {
+      showToast(`Category "${name}" already exists.`, "warning");
+      return null;
+    }
+
+    const nextNum =
+      categories.reduce((max, c) => {
+        const match = c.id.match(/^CAT-(\d+)$/);
+        return match ? Math.max(max, parseInt(match[1], 10)) : max;
+      }, 0) + 1;
+
+    const newCategory: MaterialCategory = {
+      id: `CAT-${nextNum.toString().padStart(2, "0")}`,
+      name,
+      description: data.description?.trim() || "",
+      createdAt: new Date().toISOString().slice(0, 10),
+      createdBy: currentUser.name,
+    };
+
+    setCategories((prev) => [...prev, newCategory]);
+    logAudit("CREATE_CATEGORY", "Inventory", newCategory.id, `Created material category: ${newCategory.name}`);
+    showToast(`Category "${newCategory.name}" created.`);
+    return newCategory;
+  };
+
+  const updateCategory = (
+    categoryId: string,
+    updates: { name?: string; description?: string }
+  ): boolean => {
+    if (!can("manage_categories")) {
+      showToast("Only administrators and general management can manage categories.", "error");
+      return false;
+    }
+    const target = categories.find((c) => c.id === categoryId);
+    if (!target) {
+      showToast("Category not found.", "error");
+      return false;
+    }
+    if (target.isSystem) {
+      showToast("System categories cannot be modified.", "warning");
+      return false;
+    }
+
+    const nextName = updates.name !== undefined ? updates.name.trim() : target.name;
+    if (!nextName) {
+      showToast("Category name is required.", "warning");
+      return false;
+    }
+    if (
+      categories.some(
+        (c) => c.id !== categoryId && c.name.toLowerCase() === nextName.toLowerCase()
+      )
+    ) {
+      showToast(`Category "${nextName}" already exists.`, "warning");
+      return false;
+    }
+
+    const nextDescription =
+      updates.description !== undefined ? updates.description.trim() : target.description;
+    const renamed = nextName !== target.name;
+    const timestamp = new Date().toISOString().replace("T", " ").slice(0, 16);
+
+    setCategories((prev) =>
+      prev.map((c) =>
+        c.id === categoryId
+          ? {
+              ...c,
+              name: nextName,
+              description: nextDescription,
+              updatedAt: timestamp,
+              updatedBy: currentUser.name,
+            }
+          : c
+      )
+    );
+
+    if (renamed) {
+      setMaterials((prev) =>
+        prev.map((m) =>
+          m.category === target.name
+            ? {
+                ...m,
+                category: nextName,
+                modifiedAt: timestamp,
+                modifiedBy: currentUser.name,
+              }
+            : m
+        )
+      );
+      setSuppliers((prev) =>
+        prev.map((s) =>
+          s.suppliedCategories.includes(target.name)
+            ? {
+                ...s,
+                suppliedCategories: s.suppliedCategories.map((cat) =>
+                  cat === target.name ? nextName : cat
+                ),
+              }
+            : s
+        )
+      );
+    }
+
+    logAudit(
+      "UPDATE_CATEGORY",
+      "Inventory",
+      categoryId,
+      `Updated category "${target.name}"${renamed ? ` to "${nextName}"` : ""}`,
+      renamed ? target.name : undefined,
+      renamed ? nextName : undefined
+    );
+    showToast(`Category "${nextName}" updated.`);
+    return true;
+  };
+
+  const deleteCategory = (categoryId: string): boolean => {
+    if (!can("manage_categories")) {
+      showToast("Only administrators and general management can manage categories.", "error");
+      return false;
+    }
+    const target = categories.find((c) => c.id === categoryId);
+    if (!target) {
+      showToast("Category not found.", "error");
+      return false;
+    }
+    if (target.isSystem) {
+      showToast("System categories cannot be deleted.", "warning");
+      return false;
+    }
+
+    const fallbackName = categories.find((c) => c.isSystem)?.name || "Uncategorized";
+    const affected = materials.filter((m) => m.category === target.name);
+    const timestamp = new Date().toISOString().replace("T", " ").slice(0, 16);
+
+    if (affected.length > 0) {
+      setMaterials((prev) =>
+        prev.map((m) =>
+          m.category === target.name
+            ? {
+                ...m,
+                category: fallbackName,
+                modifiedAt: timestamp,
+                modifiedBy: currentUser.name,
+              }
+            : m
+        )
+      );
+    }
+    setCategories((prev) => prev.filter((c) => c.id !== categoryId));
+    setSuppliers((prev) =>
+      prev.map((s) =>
+        s.suppliedCategories.includes(target.name)
+          ? {
+              ...s,
+              suppliedCategories: s.suppliedCategories.filter((cat) => cat !== target.name),
+            }
+          : s
+      )
+    );
+
+    logAudit(
+      "DELETE_CATEGORY",
+      "Inventory",
+      categoryId,
+      `Deleted category "${target.name}"${
+        affected.length > 0
+          ? `; moved ${affected.length} material(s) to "${fallbackName}"`
+          : ""
+      }`
+    );
+    showToast(
+      `Category "${target.name}" deleted${
+        affected.length > 0
+          ? `; ${affected.length} material(s) moved to ${fallbackName}`
+          : ""
+      }.`
+    );
+    return true;
+  };
+
+  const assignMaterialsToCategory = (materialIds: string[], categoryName: string): number => {
+    if (!can("manage_categories")) {
+      showToast("Only administrators and general management can manage categories.", "error");
+      return 0;
+    }
+    const targetCategory = categories.find((c) => c.name === categoryName);
+    if (!targetCategory) {
+      showToast("Category not found.", "error");
+      return 0;
+    }
+
+    const idSet = new Set(materialIds);
+    const toMove = materials.filter(
+      (m) => idSet.has(m.id) && m.category !== categoryName
+    );
+    if (toMove.length === 0) {
+      showToast("No materials were moved.", "info");
+      return 0;
+    }
+
+    const timestamp = new Date().toISOString().replace("T", " ").slice(0, 16);
+    setMaterials((prev) =>
+      prev.map((m) =>
+        idSet.has(m.id) && m.category !== categoryName
+          ? {
+              ...m,
+              category: categoryName,
+              modifiedAt: timestamp,
+              modifiedBy: currentUser.name,
+            }
+          : m
+      )
+    );
+
+    const movedNames = toMove
+      .slice(0, 5)
+      .map((m) => m.name)
+      .join(", ");
+    const extraCount = toMove.length - 5;
+    logAudit(
+      "ASSIGN_MATERIALS_TO_CATEGORY",
+      "Inventory",
+      targetCategory.id,
+      `Assigned ${toMove.length} material(s) to category "${categoryName}": ${movedNames}${
+        extraCount > 0 ? ` +${extraCount} more` : ""
+      }`
+    );
+    showToast(`Added ${toMove.length} material(s) to "${categoryName}".`);
+    return toMove.length;
+  };
+
+  const removeMaterialFromCategory = (materialId: string): boolean => {
+    if (!can("manage_categories")) {
+      showToast("Only administrators and general management can manage categories.", "error");
+      return false;
+    }
+    const mat = materials.find((m) => m.id === materialId);
+    if (!mat) {
+      showToast("Material not found.", "error");
+      return false;
+    }
+    const fallbackName = categories.find((c) => c.isSystem)?.name || "Uncategorized";
+    if (mat.category === fallbackName) {
+      showToast(`${mat.name} is already unassigned.`, "info");
+      return false;
+    }
+
+    const timestamp = new Date().toISOString().replace("T", " ").slice(0, 16);
+    setMaterials((prev) =>
+      prev.map((m) =>
+        m.id === materialId
+          ? {
+              ...m,
+              category: fallbackName,
+              modifiedAt: timestamp,
+              modifiedBy: currentUser.name,
+            }
+          : m
+      )
+    );
+
+    logAudit(
+      "REMOVE_MATERIAL_FROM_CATEGORY",
+      "Inventory",
+      materialId,
+      `Removed ${mat.name} from category "${mat.category}" (moved to "${fallbackName}")`,
+      mat.category,
+      fallbackName
+    );
+    showToast(`${mat.name} moved to ${fallbackName}.`);
+    return true;
   };
 
   // Update Individual Item Details (Condition, Status, Location)
@@ -1415,6 +1709,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     () => ({
       currentUser,
       users,
+      categories,
       materials,
       stockMovements,
       customers,
@@ -1437,6 +1732,11 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       addMaterial,
       updateMaterial,
       archiveMaterial,
+      addCategory,
+      updateCategory,
+      deleteCategory,
+      assignMaterialsToCategory,
+      removeMaterialFromCategory,
       updateIndividualItem,
       recordStockMovement,
       checkMaterialAvailability,
@@ -1471,6 +1771,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     [
       currentUser,
       users,
+      categories,
       materials,
       stockMovements,
       customers,

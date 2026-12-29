@@ -53,22 +53,23 @@ export interface PriceHistoryRecord {
   reason?: string;
 }
 
+export interface MaterialCategory {
+  id: string;
+  name: string;
+  description: string;
+  isSystem?: boolean;
+  createdAt: string;
+  createdBy: string;
+  updatedAt?: string;
+  updatedBy?: string;
+}
+
 export interface Material {
   id: string;
   code: string; // SKU or Barcode
   name: string;
   description: string;
-  category:
-    | "Seating"
-    | "Tables"
-    | "Lighting"
-    | "Audio & Sound"
-    | "Visual & Displays"
-    | "Structures & Tents"
-    | "Staging & Truss"
-    | "Power & Climate"
-    | "Tableware"
-    | "Decor & Drapery";
+  category: string;
   brand: string;
   model: string;
   unitOfMeasure: "pcs" | "sets" | "meters" | "pairs";

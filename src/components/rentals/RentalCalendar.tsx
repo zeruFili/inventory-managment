@@ -9,7 +9,7 @@ interface RentalCalendarProps {
 }
 
 export const RentalCalendar: React.FC<RentalCalendarProps> = ({ onSelectRental }) => {
-  const { rentals, materials, customers, currentUser } = useApp();
+  const { rentals, materials, customers, categories: categoryRecords, currentUser } = useApp();
 
   const isStockManager = currentUser.role === "stock_manager";
 
@@ -19,19 +19,7 @@ export const RentalCalendar: React.FC<RentalCalendarProps> = ({ onSelectRental }
   const [filterStatus, setFilterStatus] = useState<string>("All");
   const [filterWarehouse, setFilterWarehouse] = useState<string>("All");
 
-  const categories = [
-    "All",
-    "Seating",
-    "Tables",
-    "Lighting",
-    "Audio & Sound",
-    "Visual & Displays",
-    "Structures & Tents",
-    "Staging & Truss",
-    "Power & Climate",
-    "Tableware",
-    "Decor & Drapery",
-  ];
+  const categories = ["All", ...categoryRecords.map((c) => c.name)];
 
   // Navigate dates
   const handlePrev = () => {

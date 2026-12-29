@@ -8,8 +8,12 @@ import CategoryBrowser from "./CategoryBrowser";
 import ModelGroupOverviewModal from "./ModelGroupOverviewModal";
 import IndividualUnitsView from "./IndividualUnitsView";
 
-export const InventoryView: React.FC = () => {
-  const { materials, archiveMaterial, can } = useApp();
+interface InventoryViewProps {
+  onNavigate?: (module: string) => void;
+}
+
+export const InventoryView: React.FC<InventoryViewProps> = ({ onNavigate }) => {
+  const { materials, categories: categoryRecords, archiveMaterial, can } = useApp();
 
   // Navigation hierarchy state: Level 1 (categories) -> Level 2 (models) -> Level 3 (units)
   const [viewLevel, setViewLevel] = useState<"categories" | "models" | "units">("categories");
@@ -27,19 +31,10 @@ export const InventoryView: React.FC = () => {
   const [isAddEditOpen, setIsAddEditOpen] = useState(false);
   const [materialToEdit, setMaterialToEdit] = useState<Material | null>(null);
 
-  const categories = [
-    "All",
-    "Seating",
-    "Tables",
-    "Lighting",
-    "Audio & Sound",
-    "Visual & Displays",
-    "Structures & Tents",
-    "Staging & Truss",
-    "Power & Climate",
-    "Tableware",
-    "Decor & Drapery",
-  ];
+  const categories = useMemo(
+    () => ["All", ...categoryRecords.map((c) => c.name)],
+    [categoryRecords]
+  );
   const warehouses = ["All", "Central Warehouse", "East Branch Depot", "North Hub"];
 
   const filteredMaterials = useMemo(() => {
@@ -180,6 +175,17 @@ export const InventoryView: React.FC = () => {
             </button>
           </div>
 
+          {can("manage_categories") && onNavigate && (
+            <button
+              type="button"
+              onClick={() => onNavigate("Categories")}
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-emerald-950 bg-white border border-emerald-200 rounded-lg hover:bg-emerald-50 transition-colors shadow-2xs"
+            >
+              <Icon name="tag" size={14} />
+              Manage Categories
+            </button>
+          )}
+
           {can("manage_inventory") && (
             <button
               onClick={handleAdd}
@@ -196,7 +202,7 @@ export const InventoryView: React.FC = () => {
       {viewLevel === "categories" ? (
         <div className="space-y-6">
           <CategoryBrowser
-            categories={categories}
+            categories={categoryRecords}
             materials={materials}
             onSelectCategory={handleSelectCategoryFromBrowser}
           />

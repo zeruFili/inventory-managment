@@ -5,7 +5,7 @@ import Icon from "../common/Icons";
 import SupplierModal from "./SupplierModal";
 
 export const SuppliersView: React.FC = () => {
-  const { suppliers, can } = useApp();
+  const { suppliers, categories, can } = useApp();
 
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
@@ -15,19 +15,7 @@ export const SuppliersView: React.FC = () => {
   const [isSupplierModalOpen, setIsSupplierModalOpen] = useState(false);
   const [supplierToEdit, setSupplierToEdit] = useState<Supplier | null>(null);
 
-  const allCategories = [
-    "All",
-    "Seating",
-    "Tables",
-    "Lighting",
-    "Audio & Sound",
-    "Visual & Displays",
-    "Structures & Tents",
-    "Staging & Truss",
-    "Power & Climate",
-    "Tableware",
-    "Decor & Drapery",
-  ];
+  const allCategories = ["All", ...categories.map((c) => c.name)];
 
   const filteredSuppliers = useMemo(() => {
     return suppliers.filter((s) => {

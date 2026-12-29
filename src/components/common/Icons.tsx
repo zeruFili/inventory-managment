@@ -40,7 +40,8 @@ export type IconName =
   | "arrowLeft"
   | "copy"
   | "edit"
-  | "trash";
+  | "trash"
+  | "tag";
 
 const iconMap: Record<IconName, React.ReactNode> = {
   menu: (
@@ -262,6 +263,12 @@ const iconMap: Record<IconName, React.ReactNode> = {
       <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
       <line x1="10" y1="11" x2="10" y2="17" />
       <line x1="14" y1="11" x2="14" y2="17" />
+    </>
+  ),
+  tag: (
+    <>
+      <path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
+      <line x1="7" y1="7" x2="7.01" y2="7" />
     </>
   ),
 };

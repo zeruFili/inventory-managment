@@ -46,7 +46,7 @@ export const MaterialPickerModal: React.FC<MaterialPickerModalProps> = ({
   subtitle,
   badge,
 }) => {
-  const { materials, checkMaterialAvailability, showToast, currentUser } = useApp();
+  const { materials, categories: categoryRecords, checkMaterialAvailability, showToast, currentUser } = useApp();
   const isStockManager = currentUser.role === "stock_manager";
 
   // Local state of selected items mapped by materialId -> quantity
@@ -61,19 +61,7 @@ export const MaterialPickerModal: React.FC<MaterialPickerModalProps> = ({
   >(mode === "maintenance" ? "Under Repair" : "All");
   const [viewMode, setViewMode] = useState<"table" | "grid">("grid");
 
-  const categories = [
-    "All",
-    "Seating",
-    "Tables",
-    "Lighting",
-    "Audio & Sound",
-    "Visual & Displays",
-    "Structures & Tents",
-    "Staging & Truss",
-    "Power & Climate",
-    "Tableware",
-    "Decor & Drapery",
-  ];
+  const categories = ["All", ...categoryRecords.map((c) => c.name)];
 
   const warehouses = [
     "All",

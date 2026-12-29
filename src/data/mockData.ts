@@ -12,6 +12,7 @@ import {
   RepairWorkOrder,
   AuditLog,
   User,
+  MaterialCategory,
 } from "../types";
 
 export const initialUsers: User[] = [
@@ -92,6 +93,87 @@ export const initialUsers: User[] = [
     jobTitle: "Principal Financial Controller",
     status: "Active",
     createdAt: "2024-02-15",
+  },
+];
+
+export const initialCategories: MaterialCategory[] = [
+  {
+    id: "CAT-01",
+    name: "Seating",
+    description: "Banquet chairs, Chiavari chairs, executive conference seating, velvet sofas, and barstools.",
+    createdAt: "2024-01-01",
+    createdBy: "Jordan Miller",
+  },
+  {
+    id: "CAT-02",
+    name: "Tables",
+    description: "Round banquet tables, rustic farm tables, high-boy cocktail tables, and exhibition showcases.",
+    createdAt: "2024-01-01",
+    createdBy: "Jordan Miller",
+  },
+  {
+    id: "CAT-03",
+    name: "Lighting",
+    description: "Wireless battery uplights, moving head beams, festoon bistro strings, and low-fog machines.",
+    createdAt: "2024-01-01",
+    createdBy: "Jordan Miller",
+  },
+  {
+    id: "CAT-04",
+    name: "Audio & Sound",
+    description: "Concert line arrays, wireless handheld microphones, DJ booths, and monitor wedges.",
+    createdAt: "2024-01-01",
+    createdBy: "Jordan Miller",
+  },
+  {
+    id: "CAT-05",
+    name: "Visual & Displays",
+    description: "Modular 4K LED video walls, laser projectors, smart displays, and interactive kiosks.",
+    createdAt: "2024-01-01",
+    createdBy: "Jordan Miller",
+  },
+  {
+    id: "CAT-06",
+    name: "Structures & Tents",
+    description: "High-peak marquees, clear-top pavilions, pop-up canopies, and subflooring systems.",
+    createdAt: "2024-01-01",
+    createdBy: "Jordan Miller",
+  },
+  {
+    id: "CAT-07",
+    name: "Staging & Truss",
+    description: "Modular aluminum stage decks, box trussing, catwalk runways, acrylic podiums, and barricades.",
+    createdAt: "2024-01-01",
+    createdBy: "Jordan Miller",
+  },
+  {
+    id: "CAT-08",
+    name: "Power & Climate",
+    description: "Silenced diesel generators, 3-phase distros, patio heaters, evaporative coolers, and cable ramps.",
+    createdAt: "2024-01-01",
+    createdBy: "Jordan Miller",
+  },
+  {
+    id: "CAT-09",
+    name: "Tableware",
+    description: "Titanium gold flatware, crystal stemware, fine china, chafing warmers, and drink stations.",
+    createdAt: "2024-01-01",
+    createdBy: "Jordan Miller",
+  },
+  {
+    id: "CAT-10",
+    name: "Decor & Drapery",
+    description: "Pipe & drape velvet backdrops, floral arches, VIP red carpets, dance floors, and 360 booths.",
+    createdAt: "2024-01-01",
+    createdBy: "Jordan Miller",
+  },
+  {
+    id: "CAT-SYS-UNCAT",
+    name: "Uncategorized",
+    description: "Materials not currently assigned to a specific catalog category.",
+    isSystem: true,
+    createdAt: "2024-01-01",
+    createdBy: "System",
   },
 ];
 

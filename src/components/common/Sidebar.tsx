@@ -15,11 +15,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
   isOpenMobile = false,
   onCloseMobile,
 }) => {
-  const { currentUser, rentals, materials, showToast } = useApp();
+  const { currentUser, rentals, materials, showToast, can } = useApp();
 
   const overdueCount = rentals.filter((r) => r.isOverdue || r.status === "Overdue").length;
   const lowStockCount = materials.filter((m) => m.physicallyAvailable <= m.lowStockThreshold).length;
   const isStockManager = currentUser.role === "stock_manager";
+  const canManageCategories = can("manage_categories");
 
   const allNavGroups: {
     label: string;
@@ -47,6 +48,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
     {
       label: "ADMINISTRATION",
       items: [
+        ...(canManageCategories
+          ? [{ id: "Categories", label: "Category Management", icon: "tag" as const }]
+          : []),
         { id: "Users", label: "Users & Roles", icon: "shield" },
       ],
     },

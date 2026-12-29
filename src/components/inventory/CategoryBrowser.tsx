@@ -1,9 +1,9 @@
 import React from "react";
-import { Material } from "../../types";
+import { Material, MaterialCategory } from "../../types";
 import Icon from "../common/Icons";
 
 interface CategoryBrowserProps {
-  categories: string[];
+  categories: MaterialCategory[];
   materials: Material[];
   onSelectCategory: (category: string) => void;
 }
@@ -84,7 +84,11 @@ export const CategoryBrowser: React.FC<CategoryBrowserProps> = ({
   materials,
   onSelectCategory,
 }) => {
-  const pureCategories = categories.filter((c) => c !== "All");
+  const visibleCategories = categories.filter(
+    (cat) =>
+      !cat.isSystem ||
+      materials.some((m) => m.category === cat.name && !m.isArchived)
+  );
 
   return (
     <div className="space-y-4">
@@ -98,12 +102,13 @@ export const CategoryBrowser: React.FC<CategoryBrowserProps> = ({
           </p>
         </div>
         <span className="text-xs font-semibold text-emerald-900 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200 self-start sm:self-auto shrink-0">
-          {pureCategories.length} Categories · {materials.filter((m) => !m.isArchived).length} Models
+          {visibleCategories.length} Categories · {materials.filter((m) => !m.isArchived).length} Models
         </span>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
-        {pureCategories.map((cat) => {
+        {visibleCategories.map((catRecord) => {
+          const cat = catRecord.name;
           const catMaterials = materials.filter(
             (m) => m.category === cat && !m.isArchived
           );
@@ -158,7 +163,7 @@ export const CategoryBrowser: React.FC<CategoryBrowserProps> = ({
                 </div>
 
                 <p className="text-[11px] text-gray-500 line-clamp-2 mb-3">
-                  {meta.description}
+                  {catRecord.description || meta.description}
                 </p>
 
                 {/* Event Highlights Tags */}
