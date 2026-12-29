@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inventory Metrics & Business Rules — Stock Management System</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Navigation Header -->
+  <header class="doc-header">
+    <div class="doc-header-content">
+      <a href="index.html" class="doc-brand">
+        <span class="doc-brand-badge">Doqa Suite</span>
+        <div>
+          <span class="doc-brand-title">Stock Management System</span>
+          <span class="doc-brand-subtitle">Frontend Architecture & UI Analysis</span>
+        </div>
+      </a>
+      <nav class="doc-nav">
+        <a href="index.html" class="doc-nav-link">Overview</a>
+        <a href="modules.html" class="doc-nav-link">Module Directory</a>
+        <a href="module-details.html" class="doc-nav-link">Module Details</a>
+        <a href="workflows.html" class="doc-nav-link">Workflows</a>
+        <a href="architecture.html" class="doc-nav-link">Architecture</a>
+        <a href="data-analysis.html" class="doc-nav-link">Data & Logic</a>
+        <a href="reports-and-rules.html" class="doc-nav-link active">Reports & Rules</a>
+        <a href="limitations.html" class="doc-nav-link">Limitations & Future</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="doc-container">
+
+    <!-- Page Hero -->
+    <section class="page-hero">
+      <span class="page-hero-tag">Chapter 6 · Business Rules &amp; Intelligence</span>
+      <h1>Inventory Metrics, Business Rules &amp; Reporting Behavior</h1>
+      <p>
+        Specification of the core business logic, quality gates, inventory status invariants,
+        and executive reporting calculations implemented across the user interface.
+      </p>
+    </section>
+
+    <!-- Core Business Rules Catalog -->
+    <section class="content-card">
+      <div class="content-card-header">
+        <div>
+          <h2>8 Core Business Operational Rules Enforced by UI</h2>
+          <p>System invariants and operational validation constraints verified in source code</p>
+        </div>
+        <span class="badge badge-green">Enforced in Logic</span>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+        
+        <!-- Rule 1 -->
+        <div class="detail-box" style="border-left: 4px solid var(--primary-dark);">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.35rem;">
+            <strong style="color: var(--primary-deep); font-size: 1rem;">Rule 1: Availability Collision Prevention Rule</strong>
+            <span class="code-pill">AppContext.tsx (Lines 355–401)</span>
+          </div>
+          <p style="font-size: 0.85rem; color: #475569; line-height: 1.6;">
+            <strong>Rule:</strong> No equipment quantity may be booked if the requested quantity exceeds the serviceable base stock minus peak reservations occurring within any point of the requested date window <code>[startDate, expectedReturnDate]</code>.
+            <br><strong>UI Enforcement:</strong> <code>createRentalReservation()</code> loops through each requested item line and executes <code>checkMaterialAvailability()</code>. If any line fails, reservation confirmation is aborted and a warning toast is shown.
+          </p>
+        </div>
+
+        <!-- Rule 2 -->
+        <div class="detail-box" style="border-left: 4px solid #be123c;">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.35rem;">
+            <strong style="color: var(--primary-deep); font-size: 1rem;">Rule 2: Certified Workshop Quality Gate Rule</strong>
+            <span class="code-pill">AppContext.tsx (Lines 1386–1401)</span>
+          </div>
+          <p style="font-size: 0.85rem; color: #475569; line-height: 1.6;">
+            <strong>Rule:</strong> Equipment held in maintenance or under repair CANNOT be returned to available rental stock simply by marking a work order completed. It requires an explicit passing final inspection.
+            <br><strong>UI Enforcement:</strong> In <code>updateWorkOrderStatus()</code>, stock count <code>physicallyAvailable</code> increments and <code>underRepair</code> decrements IF AND ONLY IF <code>status === 'Completed' &amp;&amp; inspectionPassed === true</code>.
+          </p>
+        </div>
+
+        <!-- Rule 3 -->
+        <div class="detail-box" style="border-left: 4px solid var(--brand-gold);">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.35rem;">
+            <strong style="color: var(--primary-deep); font-size: 1rem;">Rule 3: Return Intake Segregation Rule</strong>
+            <span class="code-pill">AppContext.tsx (Lines 848–885)</span>
+          </div>
+          <p style="font-size: 0.85rem; color: #475569; line-height: 1.6;">
+            <strong>Rule:</strong> Post-rental returns must strictly categorize returned gear into clean units, damaged units, and missing items.
+            <br><strong>UI Enforcement:</strong> Clean units return to <code>physicallyAvailable</code>; damaged units transfer to <code>underRepair</code>; missing units are permanently written off to <code>retiredQuantity</code>. Total handled units decrement <code>rentedOut</code>.
+          </p>
+        </div>
+
+        <!-- Rule 4 -->
+        <div class="detail-box" style="border-left: 4px solid #2563eb;">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.35rem;">
+            <strong style="color: var(--primary-deep); font-size: 1rem;">Rule 4: Stock Manager Role Perimeter &amp; Financial Isolation</strong>
+            <span class="code-pill">App.tsx (Lines 26–42), Sidebar.tsx (Lines 57–68)</span>
+          </div>
+          <p style="font-size: 0.85rem; color: #475569; line-height: 1.6;">
+            <strong>Rule:</strong> Warehouse stock managers must have full operational authority over physical inventory counts, storage bins, and check-ins, but must be strictly barred from accessing commercial sales, customer credit terms, invoicing, billing, and executive P&amp;L reports.
+            <br><strong>UI Enforcement:</strong> When <code>currentUser.role === 'stock_manager'</code>, navigation immediately removes Customers, Suppliers, Sales, Billing, Maintenance, Reports, and Users. An active route listener in <code>App.tsx</code> kicks unauthorized navigation back to Dashboard.
+          </p>
+        </div>
+
+        <!-- Rule 5 -->
+        <div class="detail-box" style="border-left: 4px solid #7c3aed;">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.35rem;">
+            <strong style="color: var(--primary-deep); font-size: 1rem;">Rule 5: Security Deposit Trust Vault Isolation</strong>
+            <span class="code-pill">BillingView.tsx (Lines 48–110), AppContext.tsx</span>
+          </div>
+          <p style="font-size: 0.85rem; color: #475569; line-height: 1.6;">
+            <strong>Rule:</strong> Customer security deposits represent a legal fiduciary liability, not earned revenue. They must remain in a separate trust ledger until either refunded upon successful return or forfeited to pay for specific damaged equipment replacement values.
+            <br><strong>UI Enforcement:</strong> Security deposits are tracked in <code>securityDeposits[]</code> with liability equation <code>remainingLiability = received - deducted - refunded</code>, separate from <code>invoices.amountPaid</code>.
+          </p>
+        </div>
+
+        <!-- Rule 6 -->
+        <div class="detail-box" style="border-left: 4px solid #047857;">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.35rem;">
+            <strong style="color: var(--primary-deep); font-size: 1rem;">Rule 6: Fulfillment Write-Off Permanency Rule</strong>
+            <span class="code-pill">AppContext.tsx (Lines 1047–1080)</span>
+          </div>
+          <p style="font-size: 0.85rem; color: #475569; line-height: 1.6;">
+            <strong>Rule:</strong> Direct sales orders must permanently decrement total fleet ownership upon fulfillment, removing equipment from the balance sheet.
+            <br><strong>UI Enforcement:</strong> When <code>fulfillSalesOrder()</code> runs, <code>totalOwned</code> and <code>physicallyAvailable</code> are permanently reduced. Unlike rental reservations, stock never returns.
+          </p>
+        </div>
+
+        <!-- Rule 7 -->
+        <div class="detail-box" style="border-left: 4px solid #d97706;">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.35rem;">
+            <strong style="color: var(--primary-deep); font-size: 1rem;">Rule 7: Extension Collision Evaluation Rule</strong>
+            <span class="code-pill">AppContext.tsx (Lines 769–813)</span>
+          </div>
+          <p style="font-size: 0.85rem; color: #475569; line-height: 1.6;">
+            <strong>Rule:</strong> Extending an active rental must re-run availability collision checks against the new extension window <code>[expectedReturnDate, newReturnDate]</code> across all future confirmed bookings.
+            <br><strong>UI Enforcement:</strong> If an extension overlaps with a confirmed future customer's reservation, the UI prompts for managerial override or rejects the extension to prevent breach of contract.
+          </p>
+        </div>
+
+        <!-- Rule 8 -->
+        <div class="detail-box" style="border-left: 4px solid #475569;">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.35rem;">
+            <strong style="color: var(--primary-deep); font-size: 1rem;">Rule 8: Soft Archival &amp; Transaction Integrity Rule</strong>
+            <span class="code-pill">AppContext.tsx (Lines 441–450)</span>
+          </div>
+          <p style="font-size: 0.85rem; color: #475569; line-height: 1.6;">
+            <strong>Rule:</strong> Decommissioned or discontinued equipment must never be hard-deleted from the database because historical rental contracts, sales invoices, and tax statements require historical foreign-key integrity.
+            <br><strong>UI Enforcement:</strong> <code>archiveMaterial()</code> sets <code>isArchived = true</code> and <code>operationalStatus = 'Retired'</code>. Historical audit logs, invoices, and bookings remain intact.
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Executive Reporting Behavior -->
+    <section class="content-card">
+      <div class="content-card-header">
+        <div>
+          <h2>Executive Reporting Behavior &amp; Export Mechanics</h2>
+          <p>Audited financial statements, fleet asset valuation, and depreciation reports</p>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem;">
+        
+        <div class="detail-box">
+          <h4>1. Financial Statement (P&amp;L) Report</h4>
+          <ul style="font-size: 0.8125rem; color: #475569; line-height: 1.7; list-style: square; padding-left: 1.25rem;">
+            <li><strong>Rental Revenue:</strong> Aggregated from paid invoices matching <code>relatedType === 'Rental'</code></li>
+            <li><strong>Direct Sales Revenue:</strong> Aggregated from paid invoices matching <code>relatedType === 'Sales'</code></li>
+            <li><strong>Gross Commercial Margin:</strong> Derived at 48.6% across operating departments</li>
+            <li><strong>Cost of Maintenance:</strong> Cumulative total of completed workshop work orders</li>
+          </ul>
+        </div>
+
+        <div class="detail-box">
+          <h4>2. Inventory Valuation &amp; Asset Depreciation</h4>
+          <ul style="font-size: 0.8125rem; color: #475569; line-height: 1.7; list-style: square; padding-left: 1.25rem;">
+            <li><strong>Balance Sheet Acquisition Cost:</strong> <code>&Sigma; (totalOwned &times; purchaseCost)</code> ($890,400)</li>
+            <li><strong>Insurance Replacement Value:</strong> <code>&Sigma; (totalOwned &times; replacementValue)</code></li>
+            <li><strong>Fleet Utilization Index:</strong> 68.4% target calculation based on active rental units vs total fleet</li>
+          </ul>
+        </div>
+
+        <div class="detail-box">
+          <h4>3. Maintenance &amp; Damage Loss Analysis</h4>
+          <ul style="font-size: 0.8125rem; color: #475569; line-height: 1.7; list-style: square; padding-left: 1.25rem;">
+            <li><strong>Total Maintenance Expenses:</strong> Itemized parts cost and labor hours</li>
+            <li><strong>Customer Chargeback Recovery:</strong> Proposed customer damage charges vs waived costs</li>
+            <li><strong>Dispute Status Breakdown:</strong> Agreed vs Disputed vs Waived by Management</li>
+          </ul>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Document Footer -->
+  <footer class="doc-footer">
+    <div class="doc-footer-inner">
+      <div>
+        <strong style="color: #ffffff; display: block; font-size: 1rem;">Stock Management System UI Specification</strong>
+        <span>Senior Business Analyst &amp; Software Architect Technical Report · Event Operations Suite</span>
+      </div>
+      <div>
+        <span style="font-family: var(--font-mono); font-size: 0.75rem; color: #94a3b8;">Frontend Stack: React 19 · Vite 8 · Tailwind v4 · TypeScript 5.7</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

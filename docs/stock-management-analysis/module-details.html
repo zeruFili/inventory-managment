@@ -1,0 +1,1904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module Details — Stock Management System Analysis</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .module-detail-section {
+      scroll-margin-top: 5rem;
+      margin-bottom: 3.5rem;
+    }
+    .page-breakdown-card {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+      box-shadow: var(--shadow-sm);
+    }
+    .page-breakdown-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 2px solid #f1f5f9;
+      margin-bottom: 1.25rem;
+    }
+    .page-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--primary-deep);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .page-type-badge {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+    .page-type-main { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
+    .page-type-modal { background: #eff6ff; color: #1e40af; border-color: #bfdbfe; }
+    .page-type-drawer { background: #faf5ff; color: #6b21a8; border-color: #e9d5ff; }
+    .page-type-tab { background: #fffbeb; color: #92400e; border-color: #fde68a; }
+
+    .page-section-block {
+      margin-bottom: 1.25rem;
+    }
+    .page-section-title {
+      font-size: 0.85rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary-dark);
+      margin-bottom: 0.4rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .quick-toc {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 1.25rem;
+      margin-bottom: 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    .quick-toc a {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      padding: 0.35rem 0.65rem;
+      border-radius: 6px;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .quick-toc a:hover {
+      background: var(--primary-dark);
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation Header -->
+  <header class="doc-header">
+    <div class="doc-header-content">
+      <a href="index.html" class="doc-brand">
+        <span class="doc-brand-badge">Doqa Suite</span>
+        <div>
+          <span class="doc-brand-title">Stock Management System</span>
+          <span class="doc-brand-subtitle">Frontend Architecture & UI Analysis</span>
+        </div>
+      </a>
+      <nav class="doc-nav">
+        <a href="index.html" class="doc-nav-link">Overview</a>
+        <a href="modules.html" class="doc-nav-link">Module Directory</a>
+        <a href="module-details.html" class="doc-nav-link active">Module Details</a>
+        <a href="workflows.html" class="doc-nav-link">Workflows</a>
+        <a href="architecture.html" class="doc-nav-link">Architecture</a>
+        <a href="data-analysis.html" class="doc-nav-link">Data & Logic</a>
+        <a href="reports-and-rules.html" class="doc-nav-link">Reports & Rules</a>
+        <a href="limitations.html" class="doc-nav-link">Limitations & Future</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="doc-container">
+
+    <!-- Page Hero -->
+    <section class="page-hero">
+      <span class="page-hero-tag">Chapter 2 · Page-by-Page Functional Architecture</span>
+      <h1>Module &amp; Page-by-Page Operational Specifications</h1>
+      <p>
+        An exhaustive, structural breakdown of the Stock Management System broken down module by module and
+        page by page. Explains the purpose of every screen, view, modal, and drawer, what information it displays,
+        what data it receives, the insights and results it produces, and what users can do on each screen.
+      </p>
+    </section>
+
+    <!-- Quick Jump Index -->
+    <div class="quick-toc">
+      <strong style="font-size: 0.8125rem; color: #475569; margin-right: 0.5rem;">Jump to Module:</strong>
+      <a href="#module-dashboard">1. Dashboard &amp; Executive BI</a>
+      <a href="#module-inventory">2. Material Registry &amp; Catalog</a>
+      <a href="#module-units">3. Individually Tracked Units</a>
+      <a href="#module-model-overview">4. Model Group Overview &amp; ROI</a>
+      <a href="#module-rentals">5. Rental Operations &amp; Scheduling</a>
+      <a href="#module-maintenance">6. Return Intake &amp; Maintenance</a>
+      <a href="#module-sales">7. Direct Sales &amp; Fulfillment</a>
+      <a href="#module-billing">8. Billing &amp; Deposit Trust Vault</a>
+      <a href="#module-customers">9. Customer Directory &amp; 360° Profile</a>
+      <a href="#module-suppliers">10. Supplier &amp; Vendor Procurement</a>
+      <a href="#module-reports">11. Executive Reports &amp; Analytics</a>
+      <a href="#module-users">12. User Accounts &amp; RBAC</a>
+      <a href="#module-logistics">13. Logistics &amp; e-POD (Unmounted)</a>
+      <a href="#module-settings">14. System Configuration (Unmounted)</a>
+      <a href="#module-audit">15. Security Audit Trail (Unmounted)</a>
+    </div>
+
+    <!-- =========================================================================
+         MODULE 1: DASHBOARD & EXECUTIVE BI
+         ========================================================================= -->
+    <section id="module-dashboard" class="content-card module-detail-section">
+      <div class="content-card-header">
+        <div>
+          <span class="badge badge-green" style="margin-bottom: 0.35rem;">Module 1 · Executive &amp; Operations</span>
+          <h2>Dashboard &amp; Executive Business Intelligence Module</h2>
+          <p>Dual-perspective executive command center and operational floor management console</p>
+        </div>
+        <span class="badge badge-green">Mounted &amp; Verified</span>
+      </div>
+
+      <p style="font-size: 0.875rem; color: #334155; line-height: 1.6; margin-bottom: 1.5rem;">
+        <strong>Module Purpose &amp; Business Mandate:</strong> Serves as the primary landing environment for all staff. It unifies high-frequency operational signals (available stock, overdue contracts, staging queues) and C-suite financial analytics into two dedicated screen modes, allowing the company to proactively triage operational bottlenecks while tracking capital asset utilization.
+      </p>
+
+      <!-- Page 1.1 -->
+      <div class="page-breakdown-card">
+        <div class="page-breakdown-header">
+          <div class="page-title">
+            <span>Page 1.1: Operational Floor Command Screen</span>
+          </div>
+          <span class="page-type-badge page-type-main">Primary Main Screen</span>
+        </div>
+
+        <div class="page-section-block">
+          <div class="page-section-title">1. Purpose &amp; Contribution to Module</div>
+          <p style="font-size: 0.85rem; color: #475569; line-height: 1.6;">
+            Provides warehouse managers and operational supervisors with real-time equipment readiness metrics. It ensures warehouse dispatchers immediately know what percentage of the fleet is available, which contracts have breached return deadlines, and which items require urgent reordering.
+          </p>
+        </div>
+
+        <div class="io-grid">
+          <div class="input-box">
+            <div class="io-title">Information &amp; Data It Receives (Inputs)</div>
+            <ul style="font-size: 0.8rem; color: #1e3a8a; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>Time Horizon Filter:</strong> User clicks <code>7 Days</code>, <code>This Month</code>, or <code>This Year</code> to recalculate cash collection charts.</li>
+              <li><strong>Perspective Toggle:</strong> Mode switcher button triggering state transition between Operational and CEO Executive mode.</li>
+              <li><strong>Global State Consumed:</strong> Ingests <code>materials[]</code> counts, <code>rentals[]</code> overdue flags, and <code>invoices[]</code> payment sums.</li>
+              <li><strong>Row Navigation Clicks:</strong> User clicks any StatCard or table row to navigate directly to sub-modules.</li>
+            </ul>
+          </div>
+
+          <div class="output-box">
+            <div class="io-title">Information Displayed (UI Elements)</div>
+            <ul style="font-size: 0.8rem; color: #065f46; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>4 Master Operational StatCards:</strong> Total Inventory count, Available Stock count (% ready for dispatch), Currently Rented count, and Overdue Rentals count.</li>
+              <li><strong>Revenue Overview Bar Chart:</strong> Monthly dual-bar visual comparing rental income (dark green bars) against direct equipment sales (gold bars).</li>
+              <li><strong>Client Reservations &amp; Dispatches Panel:</strong> Real-time list of the 4 most urgent upcoming rental dispatches with reservation IDs, client names, dates, and order values.</li>
+              <li><strong>Live Inventory Snapshot Table:</strong> Top 6 equipment models showing thumbnail, SKU, category, total owned, available, reserved, rented, and condition badge.</li>
+              <li><strong>Needs Attention Triage Feed:</strong> Urgent action cards highlighting overdue returns with days late, low-stock threshold warnings, and inspection desk holds.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="insight-card">
+          <h4>Insights &amp; What Users Can Learn or Do</h4>
+          <p style="font-size: 0.85rem; color: #78350f; line-height: 1.6;">
+            <strong>Insights Provided:</strong> Instantly reveals if the warehouse has enough equipment to service upcoming weekend bookings and identifies whether delayed customer returns are jeopardizing downstream bookings.
+            <br><strong>What Users Can Do:</strong> Click "New Rental" or "Add Material" to launch creation modals; click "Resolve overdue" to jump directly into penalty resolution; click "Review reorder levels" to open the low-stock inventory catalog.
+          </p>
+        </div>
+      </div>
+
+      <!-- Page 1.2 -->
+      <div class="page-breakdown-card">
+        <div class="page-breakdown-header">
+          <div class="page-title">
+            <span>Page 1.2: CEO &amp; General Management Executive Intelligence Screen</span>
+          </div>
+          <span class="page-type-badge page-type-tab">Executive View Screen</span>
+        </div>
+
+        <div class="page-section-block">
+          <div class="page-section-title">1. Purpose &amp; Contribution to Module</div>
+          <p style="font-size: 0.85rem; color: #475569; line-height: 1.6;">
+            Tailored exclusively for executive leadership (CEO, Managing Director, CFO). It converts operational gear counts into financial balance sheet intelligence, profitability per equipment department, capital asset utilization, and maintenance cost trends.
+          </p>
+        </div>
+
+        <div class="io-grid">
+          <div class="input-box">
+            <div class="io-title">Information &amp; Data It Receives (Inputs)</div>
+            <ul style="font-size: 0.8rem; color: #1e3a8a; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>Role Gatekeeper:</strong> Automatically rendered as default if <code>currentUser.role === 'general_management'</code>.</li>
+              <li><strong>Export Trigger:</strong> User clicks "Export Executive CSV" or "Print PDF".</li>
+              <li><strong>Financial Aggregates Consumed:</strong> Ingests <code>invoices[]</code> amountPaid filtered by "Rental" vs "Sales", <code>securityDeposits[]</code> remaining liability, and <code>workOrders[]</code> totalCost.</li>
+            </ul>
+          </div>
+
+          <div class="output-box">
+            <div class="io-title">Information Displayed (UI Elements)</div>
+            <ul style="font-size: 0.8rem; color: #065f46; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>Executive Intelligence Hero Banner:</strong> Deep green banner presenting <strong>Total Asset Valuation ($890,400)</strong> and <strong>Net Gross Commercial Margin (48.6%)</strong>.</li>
+              <li><strong>4 Executive KPI Cards:</strong> Rental Revenue ($98K), Direct Sales Revenue ($24K), Outstanding Receivables ($18K), and Security Deposit Liability ($14.5K held in trust).</li>
+              <li><strong>Gross Profit by Category P&amp;L Progress Bars:</strong> Margin breakdown across 5 departments (Structures &amp; Tents 66%, Audio &amp; Sound 62%, Lighting 59%, Power 57%, Seating 52%).</li>
+              <li><strong>Asset Utilization Card:</strong> <strong>Fleet Utilization Rate (68.4%)</strong> gauge and <strong>Maintenance Expense ($12,480)</strong> with percentage reduction vs budget (-8.4%).</li>
+              <li><strong>Top Performing Gear Leaderboard:</strong> Top 3 rented equipment lines ranked by active booking volume and daily rental yield.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="insight-card">
+          <h4>Insights &amp; What Users Can Learn or Do</h4>
+          <p style="font-size: 0.85rem; color: #78350f; line-height: 1.6;">
+            <strong>Insights Provided:</strong> Proves whether heavy capital expenditure in specific equipment categories (e.g. Marquee Tents) is generating high gross margins (66%), while exposing uncollected receivables ($18K) that need executive escalation.
+            <br><strong>What Users Can Do:</strong> Audit department profitability, evaluate fleet idle capacity, and trigger executive summary downloads for bank or board presentations.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         MODULE 2: MATERIAL REGISTRY & CATALOG
+         ========================================================================= -->
+    <section id="module-inventory" class="content-card module-detail-section">
+      <div class="content-card-header">
+        <div>
+          <span class="badge badge-green" style="margin-bottom: 0.35rem;">Module 2 · Stock Control &amp; Registry</span>
+          <h2>Material Registry &amp; Equipment Catalog Module</h2>
+          <p>Hierarchical 3-tier master catalog, visual categories, warehouse bay wayfinding, and asset creation</p>
+        </div>
+        <span class="badge badge-green">Mounted &amp; Verified</span>
+      </div>
+
+      <p style="font-size: 0.875rem; color: #334155; line-height: 1.6; margin-bottom: 1.5rem;">
+        <strong>Module Purpose &amp; Business Mandate:</strong> Manages the enterprise master equipment catalog. It prevents catalog clutter by separating high-level event classifications (Level 1) from equipment model specifications (Level 2), providing warehouse staging crews with exact bay/rack locations and safety stock reorder thresholds.
+      </p>
+
+      <!-- Page 2.1 -->
+      <div class="page-breakdown-card">
+        <div class="page-breakdown-header">
+          <div class="page-title">
+            <span>Page 2.1: Category Visual Browser (Level 1 Catalog Screen)</span>
+          </div>
+          <span class="page-type-badge page-type-main">Hierarchy Level 1</span>
+        </div>
+
+        <div class="page-section-block">
+          <div class="page-section-title">1. Purpose &amp; Contribution to Module</div>
+          <p style="font-size: 0.85rem; color: #475569; line-height: 1.6;">
+            Acts as the visual entry point to the warehouse inventory. Instead of overwhelming users with thousands of SKU lines, it organizes equipment into 10 intuitive commercial event departments.
+          </p>
+        </div>
+
+        <div class="io-grid">
+          <div class="input-box">
+            <div class="io-title">Information &amp; Data It Receives (Inputs)</div>
+            <ul style="font-size: 0.8rem; color: #1e3a8a; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>Category Selection Click:</strong> User clicks any category card (e.g. "Seating", "Audio &amp; Sound", "Power &amp; Climate").</li>
+              <li><strong>Level Toggle:</strong> User clicks "All Models Catalog" in the top bar to bypass category selection.</li>
+            </ul>
+          </div>
+
+          <div class="output-box">
+            <div class="io-title">Information Displayed (UI Elements)</div>
+            <ul style="font-size: 0.8rem; color: #065f46; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>10 Department Cards:</strong> Seating, Tables, Lighting, Audio &amp; Sound, Visual &amp; Displays, Structures &amp; Tents, Staging &amp; Truss, Power &amp; Climate, Tableware, Decor &amp; Drapery.</li>
+              <li><strong>Visual Photography &amp; Scope:</strong> High-resolution event photography and equipment descriptive scope.</li>
+              <li><strong>Department Inventory Density:</strong> Distinct badges showing model types count and total physical units in each category.</li>
+              <li><strong>Event Application Tags:</strong> Tags indicating recommended event settings (e.g. Weddings, Galas, Outdoor Sites, Festivals).</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="insight-card">
+          <h4>Insights &amp; What Users Can Learn or Do</h4>
+          <p style="font-size: 0.85rem; color: #78350f; line-height: 1.6;">
+            <strong>Insights Provided:</strong> Reveals fleet balance across departments (e.g. showing whether the business is heavily weighted in audio gear vs banquet furniture).
+            <br><strong>What Users Can Do:</strong> Click any category to filter the master catalog and immediately transition to Level 2.
+          </p>
+        </div>
+      </div>
+
+      <!-- Page 2.2 -->
+      <div class="page-breakdown-card">
+        <div class="page-breakdown-header">
+          <div class="page-title">
+            <span>Page 2.2: Master Equipment Model Catalog (Level 2 Screen)</span>
+          </div>
+          <span class="page-type-badge page-type-main">Hierarchy Level 2</span>
+        </div>
+
+        <div class="page-section-block">
+          <div class="page-section-title">1. Purpose &amp; Contribution to Module</div>
+          <p style="font-size: 0.85rem; color: #475569; line-height: 1.6;">
+            The primary working table for inventory managers. It lists every equipment model owned by the business with real-time stock breakdowns, storage coordinates, daily pricing, and condition grades.
+          </p>
+        </div>
+
+        <div class="io-grid">
+          <div class="input-box">
+            <div class="io-title">Information &amp; Data It Receives (Inputs)</div>
+            <ul style="font-size: 0.8rem; color: #1e3a8a; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>Multi-Field Search Query:</strong> Live text search filtering by model name, SKU code, brand, or storage bay.</li>
+              <li><strong>Status Tabs:</strong> "All", "Available", "Low Stock" (with counter badge), "Under Repair", and "Archived".</li>
+              <li><strong>Warehouse Dropdown:</strong> Filters by Central Warehouse, East Branch Depot, or North Hub.</li>
+              <li><strong>View Switcher:</strong> Toggles between high-density Table View and visual Grid Card View.</li>
+            </ul>
+          </div>
+
+          <div class="output-box">
+            <div class="io-title">Information Displayed (UI Elements)</div>
+            <ul style="font-size: 0.8rem; color: #065f46; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>Model Identity &amp; Specs:</strong> Thumbnail, name, SKU code, brand, and event category.</li>
+              <li><strong>Storage Coordinates:</strong> Branch depot name and exact aisle/shelf (e.g. "Bay A-03", "Rack B-01").</li>
+              <li><strong>Operational Quantities Matrix:</strong> Total Inventory units, Available stock, Reserved units, Rented units, and Under Repair count.</li>
+              <li><strong>Commercial Rate:</strong> Standard daily rental rate (e.g. $8.50/day).</li>
+              <li><strong>Action Toolbar:</strong> Gold "Info" button (opens Group Overview), "Units" button (opens Level 3 Serials), edit wrench, and archive button.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="insight-card">
+          <h4>Insights &amp; What Users Can Learn or Do</h4>
+          <p style="font-size: 0.85rem; color: #78350f; line-height: 1.6;">
+            <strong>Insights Provided:</strong> Instantly signals stock availability bottlenecks and pinpoints where gear is physically stored across depot warehouses.
+            <br><strong>What Users Can Do:</strong> Click "Info" to evaluate model ROI, click "Units" to inspect serial numbers, click "Add Material" to ingest new assets, or soft-archive obsolete models.
+          </p>
+        </div>
+      </div>
+
+      <!-- Page 2.3 -->
+      <div class="page-breakdown-card">
+        <div class="page-breakdown-header">
+          <div class="page-title">
+            <span>Page 2.3: Equipment Ingestion &amp; Edit Workspace (Modal Screen)</span>
+          </div>
+          <span class="page-type-badge page-type-modal">Modal Workspace Screen</span>
+        </div>
+
+        <div class="page-section-block">
+          <div class="page-section-title">1. Purpose &amp; Contribution to Module</div>
+          <p style="font-size: 0.85rem; color: #475569; line-height: 1.6;">
+            Provides an administrative form workspace for registering newly purchased equipment into the catalog or modifying existing model specifications, rental pricing, and safety reorder thresholds.
+          </p>
+        </div>
+
+        <div class="io-grid">
+          <div class="input-box">
+            <div class="io-title">Information &amp; Data It Receives (Inputs)</div>
+            <table class="field-table">
+              <thead><tr><th>Field Group</th><th>Input Controls</th></tr></thead>
+              <tbody>
+                <tr><td>Identity</td><td><code>code</code> (SKU), <code>name</code>, <code>brand</code>, <code>model</code>, <code>description</code>, <code>imageUrl</code></td></tr>
+                <tr><td>Class &amp; Staging</td><td><code>category</code> (10 categories), <code>unitOfMeasure</code>, <code>warehouse</code>, <code>storageLocation</code></td></tr>
+                <tr><td>Commercial Rates</td><td><code>purchaseCost</code>, <code>sellingPrice</code>, <code>rentalPriceDaily</code>, <code>rentalPriceWeekly</code>, <code>replacementValue</code></td></tr>
+                <tr><td>Safety Rules</td><td><code>minimumStock</code>, <code>lowStockThreshold</code>, <code>totalOwned</code>, <code>physicallyAvailable</code></td></tr>
+                <tr><td>Procurement Link</td><td><code>supplierId</code> (queries authorized suppliers dropdown), <code>warrantyInfo</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="output-box">
+            <div class="io-title">Information &amp; Downstream Artifacts Produced</div>
+            <ul style="font-size: 0.8rem; color: #065f46; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>New Catalog Record:</strong> Generates unique identifier <code>MAT-2025-XX</code> and prepends to <code>materials[]</code>.</li>
+              <li><strong>Immediate Stock Inflow:</strong> Increments <code>totalOwned</code> and <code>physicallyAvailable</code> in real time.</li>
+              <li><strong>Audit Trace:</strong> Dispatches an immutable <code>CREATE_MATERIAL</code> or <code>UPDATE_MATERIAL</code> audit record with user timestamp.</li>
+              <li><strong>Toast Feedback:</strong> Pops instant confirmation: <em>"Material '[Name]' registered successfully."</em></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="insight-card">
+          <h4>Insights &amp; What Users Can Learn or Do</h4>
+          <p style="font-size: 0.85rem; color: #78350f; line-height: 1.6;">
+            <strong>Insights Provided:</strong> Validates unit replacement values against original purchase costs for accurate damage claim billing.
+            <br><strong>What Users Can Do:</strong> Set commercial daily/weekly pricing ratios, configure bay coordinates, and establish reorder alert thresholds.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         MODULE 3: INDIVIDUALLY TRACKED UNITS
+         ========================================================================= -->
+    <section id="module-units" class="content-card module-detail-section">
+      <div class="content-card-header">
+        <div>
+          <span class="badge badge-green" style="margin-bottom: 0.35rem;">Module 3 · Asset Serialization</span>
+          <h2>Individually Tracked Units &amp; Serial Number Registry Module</h2>
+          <p>Unit-level asset tracking, barcodes, physical wear conditions, and active rental custody</p>
+        </div>
+        <span class="badge badge-green">Mounted &amp; Verified</span>
+      </div>
+
+      <p style="font-size: 0.875rem; color: #334155; line-height: 1.6; margin-bottom: 1.5rem;">
+        <strong>Module Purpose &amp; Business Mandate:</strong> Bridges the gap between abstract inventory counts and physical serialized hardware. It allows the enterprise to track individual high-value capital assets across their complete lifecycle, tracking wear, current location, and contract custody.
+      </p>
+
+      <!-- Page 3.1 -->
+      <div class="page-breakdown-card">
+        <div class="page-breakdown-header">
+          <div class="page-title">
+            <span>Page 3.1: Serialized Physical Asset Registry Screen</span>
+          </div>
+          <span class="page-type-badge page-type-main">Hierarchy Level 3 Screen</span>
+        </div>
+
+        <div class="page-section-block">
+          <div class="page-section-title">1. Purpose &amp; Contribution to Module</div>
+          <p style="font-size: 0.85rem; color: #475569; line-height: 1.6;">
+            Provides an itemized directory of every physical unit matching the model's total owned quantity. It enables technicians and warehouse clerks to locate individual pieces, check barcodes, and see which customer currently possesses a rented unit.
+          </p>
+        </div>
+
+        <div class="io-grid">
+          <div class="input-box">
+            <div class="io-title">Information &amp; Data It Receives (Inputs)</div>
+            <ul style="font-size: 0.8rem; color: #1e3a8a; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>Unit Search Query:</strong> Live search filtering by serial number, barcode, unit tag, storage location, or customer name.</li>
+              <li><strong>Operational Status Filter:</strong> All, Available, Rented Out, In Repair, Inspection Hold, Retired.</li>
+              <li><strong>Condition Filter:</strong> All, New, Excellent, Good, Fair, Damaged, Beyond Repair.</li>
+              <li><strong>Navigation Signals:</strong> Breadcrumb back button returning to Level 1 or Level 2; Info button launching Model Overview.</li>
+            </ul>
+          </div>
+
+          <div class="output-box">
+            <div class="io-title">Information Displayed (UI Elements)</div>
+            <ul style="font-size: 0.8rem; color: #065f46; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>Model Overview Banner:</strong> Model thumbnail, total unit count pill, category, SKU, brand, and description.</li>
+              <li><strong>Serialized Units Table:</strong> Displays unit tag (e.g. <code>CH-001-003</code>), serial number (<code>XB-2024-003</code>), and barcode (<code>BC-CH-001-003</code>).</li>
+              <li><strong>Condition Badge:</strong> Color-coded badge (Green=New/Excellent, Lime=Good, Yellow=Fair, Red=Damaged).</li>
+              <li><strong>Operational Status Badge:</strong> Real-time pulsing badge (Available, Rented Out, In Repair, Inspection, Retired).</li>
+              <li><strong>Current Custody Location:</strong> If in warehouse, shows shelf bay; if deployed, shows <code>"On Rental: [Customer Name]"</code> with contract link.</li>
+              <li><strong>Action Toolbar:</strong> One-click barcode copy button, serial copy button, and Edit unit button.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="insight-card">
+          <h4>Insights &amp; What Users Can Learn or Do</h4>
+          <p style="font-size: 0.85rem; color: #78350f; line-height: 1.6;">
+            <strong>Insights Provided:</strong> Pinpoints the physical whereabouts of high-value gear (e.g. $4,000 wireless uplights), ensuring warehouse staff know exactly which units are in repair versus deployed at venues.
+            <br><strong>What Users Can Do:</strong> Copy barcodes for physical scanning labels, inspect maintenance history, or launch the unit editor.
+          </p>
+        </div>
+      </div>
+
+      <!-- Page 3.2 -->
+      <div class="page-breakdown-card">
+        <div class="page-breakdown-header">
+          <div class="page-title">
+            <span>Page 3.2: Unit Inspection &amp; Condition Editor (Modal Screen)</span>
+          </div>
+          <span class="page-type-badge page-type-modal">Modal Workspace Screen</span>
+        </div>
+
+        <div class="page-section-block">
+          <div class="page-section-title">1. Purpose &amp; Contribution to Module</div>
+          <p style="font-size: 0.85rem; color: #475569; line-height: 1.6;">
+            Allows warehouse quality inspectors and workshop technicians to update the physical condition, operational status, storage coordinates, and maintenance notes of a specific serialized asset.
+          </p>
+        </div>
+
+        <div class="io-grid">
+          <div class="input-box">
+            <div class="io-title">Information &amp; Data It Receives (Inputs)</div>
+            <ul style="font-size: 0.8rem; color: #1e3a8a; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><code>condition</code>: Dropdown selecting New, Excellent, Good, Fair, Damaged, Beyond Repair.</li>
+              <li><code>operationalStatus</code>: Dropdown selecting Available, Rented, Under Repair, Inspection Hold, Retired.</li>
+              <li><code>currentLocation</code>: Text field updating warehouse rack/shelf assignment.</li>
+              <li><code>notes</code>: Text field recording technician inspection findings or wear notes.</li>
+            </ul>
+          </div>
+
+          <div class="output-box">
+            <div class="io-title">Information &amp; State Results Provided</div>
+            <ul style="font-size: 0.8rem; color: #065f46; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>Unit State Mutation:</strong> Executes <code>updateIndividualItem()</code> in <code>AppContext</code>.</li>
+              <li><strong>Inspection Timestamp:</strong> Sets <code>lastInspectionDate</code> to current date (ISO string).</li>
+              <li><strong>Audit Logging:</strong> Writes an immutable <code>UPDATE_INDIVIDUAL_ITEM</code> record.</li>
+              <li><strong>Toast Feedback:</strong> Displays: <em>"Updated item [serialNumber]."</em></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="insight-card">
+          <h4>Insights &amp; What Users Can Learn or Do</h4>
+          <p style="font-size: 0.85rem; color: #78350f; line-height: 1.6;">
+            <strong>Insights Provided:</strong> Records asset degradation over time, documenting wear and tear before equipment is dispatched.
+            <br><strong>What Users Can Do:</strong> Re-certify gear after repairs or quarantine units damaged during transit.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         MODULE 4: MODEL GROUP OVERVIEW
+         ========================================================================= -->
+    <section id="module-model-overview" class="content-card module-detail-section">
+      <div class="content-card-header">
+        <div>
+          <span class="badge badge-green" style="margin-bottom: 0.35rem;">Module 4 · Inventory Analytics</span>
+          <h2>Model Group Overview &amp; Financial ROI Module</h2>
+          <p>Aggregated model analytics, price change audit history, client concentration, and net ROI</p>
+        </div>
+        <span class="badge badge-green">Mounted &amp; Verified</span>
+      </div>
+
+      <p style="font-size: 0.875rem; color: #334155; line-height: 1.6; margin-bottom: 1.5rem;">
+        <strong>Module Purpose &amp; Business Mandate:</strong> A multi-tab analytical inspector launched from any inventory row. It provides product managers and finance directors with a 360° evaluation of an equipment model, proving whether fleet purchase investments have achieved commercial profitability.
+      </p>
+
+      <!-- Page 4.1 -->
+      <div class="page-breakdown-card">
+        <div class="page-breakdown-header">
+          <div class="page-title">
+            <span>Page 4.1: Fleet Health &amp; Condition Distribution Tab Screen</span>
+          </div>
+          <span class="page-type-badge page-type-tab">Modal Tab Screen</span>
+        </div>
+
+        <div class="page-section-block">
+          <div class="page-section-title">1. Purpose &amp; Contribution to Module</div>
+          <p style="font-size: 0.85rem; color: #475569; line-height: 1.6;">
+            Summarizes aggregate fleet health for the selected model. Displays proportional readiness percentages alongside an exact count breakdown of physical wear conditions across all owned units.
+          </p>
+        </div>
+
+        <div class="io-grid">
+          <div class="input-box">
+            <div class="io-title">Information &amp; Data It Receives (Inputs)</div>
+            <ul style="font-size: 0.8rem; color: #1e3a8a; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>Material Entity Context:</strong> Consumes selected <code>Material</code> object from catalog row.</li>
+              <li><strong>Tracked Items Array:</strong> Consumes serialized units via <code>getIndividualItemsForModel()</code>.</li>
+            </ul>
+          </div>
+
+          <div class="output-box">
+            <div class="io-title">Information Displayed (UI Elements)</div>
+            <ul style="font-size: 0.8rem; color: #065f46; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>Model Header Card:</strong> Thumbnail, name, SKU, brand, model, warehouse bay, and daily/weekly rate.</li>
+              <li><strong>Stock Readiness Gauges:</strong> Percentages for Available Stock (ready for rental), Rented Out, and In Repair.</li>
+              <li><strong>Condition Distribution Bar Chart:</strong> Proportional visual bar displaying counts for New, Excellent, Good, Fair, Damaged, and Decommissioned units.</li>
+              <li><strong>Threshold Deficit Badge:</strong> Alerts if physically available units fall below safety reorder threshold.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="insight-card">
+          <h4>Insights &amp; What Users Can Learn or Do</h4>
+          <p style="font-size: 0.85rem; color: #78350f; line-height: 1.6;">
+            <strong>Insights Provided:</strong> Reveals whether an equipment fleet is aging (e.g. 70% in "Fair" condition), signaling impending replacement needs.
+            <br><strong>What Users Can Do:</strong> Click "View All Individual Units" to drill directly into serial numbers.
+          </p>
+        </div>
+      </div>
+
+      <!-- Page 4.2 -->
+      <div class="page-breakdown-card">
+        <div class="page-breakdown-header">
+          <div class="page-title">
+            <span>Page 4.2: Client Rental Concentration Tab Screen</span>
+          </div>
+          <span class="page-type-badge page-type-tab">Modal Tab Screen</span>
+        </div>
+
+        <div class="page-section-block">
+          <div class="page-section-title">1. Purpose &amp; Contribution to Module</div>
+          <p style="font-size: 0.85rem; color: #475569; line-height: 1.6;">
+            Itemizes which commercial event planners and corporate clients generate the most rental revenue for this specific model, revealing client concentration risk.
+          </p>
+        </div>
+
+        <div class="io-grid">
+          <div class="input-box">
+            <div class="io-title">Information &amp; Data It Receives (Inputs)</div>
+            <ul style="font-size: 0.8rem; color: #1e3a8a; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>Rental Contract History:</strong> Queries <code>AppContext.rentals[]</code> for line items matching <code>material.id</code>.</li>
+              <li><strong>Role Security Rule:</strong> If <code>currentUser.role === 'stock_manager'</code>, this tab is hidden to protect commercial client rates.</li>
+            </ul>
+          </div>
+
+          <div class="output-box">
+            <div class="io-title">Information Displayed (UI Elements)</div>
+            <ul style="font-size: 0.8rem; color: #065f46; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>Client Concentration Table:</strong> Lists client company name, contact person, total booking count, total units rented, cumulative spend ($), and last rental date.</li>
+              <li><strong>Utilization KPI Cards:</strong> Lifetime rental bookings count, total days rented, and cumulative units dispatched.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="insight-card">
+          <h4>Insights &amp; What Users Can Learn or Do</h4>
+          <p style="font-size: 0.85rem; color: #78350f; line-height: 1.6;">
+            <strong>Insights Provided:</strong> Highlights if a single client accounts for 80% of an equipment's bookings, signaling customer dependency.
+            <br><strong>What Users Can Do:</strong> Identify top customers for preferred booking allocations during peak event seasons.
+          </p>
+        </div>
+      </div>
+
+      <!-- Page 4.3 -->
+      <div class="page-breakdown-card">
+        <div class="page-breakdown-header">
+          <div class="page-title">
+            <span>Page 4.3: Financial ROI &amp; Price Revision History Tab Screen</span>
+          </div>
+          <span class="page-type-badge page-type-tab">Modal Tab Screen</span>
+        </div>
+
+        <div class="page-section-block">
+          <div class="page-section-title">1. Purpose &amp; Contribution to Module</div>
+          <p style="font-size: 0.85rem; color: #475569; line-height: 1.6;">
+            The ultimate capital asset profitability scorecard. It calculates lifetime net commercial return and presents an audit-ready timeline of all past rental price adjustments.
+          </p>
+        </div>
+
+        <div class="io-grid">
+          <div class="input-box">
+            <div class="io-title">Information &amp; Data It Receives (Inputs)</div>
+            <ul style="font-size: 0.8rem; color: #1e3a8a; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><code>purchaseCost</code> &times; <code>totalOwned</code>: Establishes initial capital investment.</li>
+              <li><code>workOrders[]</code> matching material: Calculates cumulative maintenance expenses.</li>
+              <li><code>priceHistory[]</code>: Ingests effective dates, old/new daily rates, changing officer, and justification reasons.</li>
+            </ul>
+          </div>
+
+          <div class="output-box">
+            <div class="io-title">Information Displayed (UI Elements)</div>
+            <ul style="font-size: 0.8rem; color: #065f46; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>4 Master Financial Metrics:</strong> Total Fleet Acquisition Cost ($), Cumulative Maintenance Expense ($), Lifetime Rental Revenue ($), and <strong>Net Commercial ROI (%)</strong>.</li>
+              <li><strong>Price Revision Audit Ledger:</strong> Chronological table of past rate changes, old vs new daily/weekly rates, authorizer name, and business justification (e.g. "Annual market rate revision", "Peak summer demand adjustment").</li>
+              <li><strong>Reverse-Chronological Financial Timeline:</strong> Unified event ledger showing initial PO purchase, repair work order expenses, and rental income bookings.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="insight-card">
+          <h4>Insights &amp; What Users Can Learn or Do</h4>
+          <p style="font-size: 0.85rem; color: #78350f; line-height: 1.6;">
+            <strong>Insights Provided:</strong> Proves whether an asset class has broken even and is operating in pure profit, or if recurring workshop repairs are turning it into a loss-making liability.
+            <br><strong>What Users Can Do:</strong> Justify equipment rate increases based on historical market revisions and ROI performance.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         MODULE 5: RENTALS & RESERVATIONS
+         ========================================================================= -->
+    <section id="module-rentals" class="content-card module-detail-section">
+      <div class="content-card-header">
+        <div>
+          <span class="badge badge-green" style="margin-bottom: 0.35rem;">Module 5 · Rental Operations</span>
+          <h2>Rental Operations &amp; Reservation Scheduling Module</h2>
+          <p>Collision-free booking engine, dispatch lifecycle, extension conflict checks, and monthly Gantt calendar</p>
+        </div>
+        <span class="badge badge-green">Mounted &amp; Verified</span>
+      </div>
+
+      <p style="font-size: 0.875rem; color: #334155; line-height: 1.6; margin-bottom: 1.5rem;">
+        <strong>Module Purpose &amp; Business Mandate:</strong> The core operational workflow engine of the business. It allows sales reps and dispatchers to create multi-item rental bookings, mathematically validates availability across overlapping event dates, stages equipment, and manages returns and extensions.
+      </p>
+
+      <!-- Page 5.1 -->
+      <div class="page-breakdown-card">
+        <div class="page-breakdown-header">
+          <div class="page-title">
+            <span>Page 5.1: Master Rental Contracts Directory (List Screen)</span>
+          </div>
+          <span class="page-type-badge page-type-main">Primary Main Screen</span>
+        </div>
+
+        <div class="page-section-block">
+          <div class="page-section-title">1. Purpose &amp; Contribution to Module</div>
+          <p style="font-size: 0.85rem; color: #475569; line-height: 1.6;">
+            The central operations board displaying all rental contracts. Allows staff to track contract lifecycles from Confirmed to Dispatched, identify overdue returns, and view financial balances.
+          </p>
+        </div>
+
+        <div class="io-grid">
+          <div class="input-box">
+            <div class="io-title">Information &amp; Data It Receives (Inputs)</div>
+            <ul style="font-size: 0.8rem; color: #1e3a8a; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>Search Filter:</strong> Live text search filtering by reservation number, customer name, venue address, or item names.</li>
+              <li><strong>Status Tabs:</strong> "All", "Active", "Confirmed", and "Overdue" (with red alert badge).</li>
+              <li><strong>View Toggle:</strong> Switch between Table List View and Visual Calendar View.</li>
+              <li><strong>Dispatch Button Click:</strong> Executes <code>updateRentalStatus(rentalId, "Active")</code>.</li>
+            </ul>
+          </div>
+
+          <div class="output-box">
+            <div class="io-title">Information Displayed (UI Elements)</div>
+            <ul style="font-size: 0.8rem; color: #065f46; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>Reservation Metadata:</strong> Reservation number (e.g. <code>RES-2025-420</code>), delivery type, and customer phone.</li>
+              <li><strong>Rental Window &amp; Duration:</strong> Start date, expected return date, and calculated rental duration in days.</li>
+              <li><strong>Equipment Manifest Summary:</strong> Total items count and itemized list of reserved equipment lines.</li>
+              <li><strong>Financial Status:</strong> Total contract cost, security deposit held, and payment badge (Paid, Partial, Unpaid).</li>
+              <li><strong>Contract Status Badge:</strong> Confirmed, Active, Returned, Overdue (with overdue days count).</li>
+              <li><strong>Action Toolbar:</strong> "Dispatch" button (for Confirmed orders), "Extend" clock button, "Resolve Overdue" button, and "View Details" drawer trigger.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="insight-card">
+          <h4>Insights &amp; What Users Can Learn or Do</h4>
+          <p style="font-size: 0.85rem; color: #78350f; line-height: 1.6;">
+            <strong>Insights Provided:</strong> Signals which events need immediate truck loading and highlights client contracts breaching return deadlines.
+            <br><strong>What Users Can Do:</strong> Dispatch staged equipment, extend rental windows, resolve overdue fees, or inspect contract details.
+          </p>
+        </div>
+      </div>
+
+      <!-- Page 5.2 -->
+      <div class="page-breakdown-card">
+        <div class="page-breakdown-header">
+          <div class="page-title">
+            <span>Page 5.2: Visual Reservation &amp; Utilization Calendar Screen</span>
+          </div>
+          <span class="page-type-badge page-type-tab">Visual Gantt Screen</span>
+        </div>
+
+        <div class="page-section-block">
+          <div class="page-section-title">1. Purpose &amp; Contribution to Module</div>
+          <p style="font-size: 0.85rem; color: #475569; line-height: 1.6;">
+            Provides a monthly Gantt calendar visualizing reservation schedules across time. Gives dispatchers a bird's-eye view of equipment commitments and fleet turnaround density.
+          </p>
+        </div>
+
+        <div class="io-grid">
+          <div class="input-box">
+            <div class="io-title">Information &amp; Data It Receives (Inputs)</div>
+            <ul style="font-size: 0.8rem; color: #1e3a8a; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>Month Navigation:</strong> Previous Month / Next Month buttons.</li>
+              <li><strong>Event Click:</strong> User clicks any reservation bar to open the contract detail drawer.</li>
+              <li><strong>State Consumed:</strong> Ingests all active, confirmed, and overdue contracts from <code>AppContext.rentals[]</code>.</li>
+            </ul>
+          </div>
+
+          <div class="output-box">
+            <div class="io-title">Information Displayed (UI Elements)</div>
+            <ul style="font-size: 0.8rem; color: #065f46; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>Monthly Calendar Grid:</strong> Day cells displaying day numbers and indicators for current date.</li>
+              <li><strong>Color-Coded Reservation Bars:</strong> Spanning bars across rental date windows (Green=Active, Amber=Confirmed, Red=Overdue).</li>
+              <li><strong>Contract Chips:</strong> Customer name, equipment items count, and reservation number.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="insight-card">
+          <h4>Insights &amp; What Users Can Learn or Do</h4>
+          <p style="font-size: 0.85rem; color: #78350f; line-height: 1.6;">
+            <strong>Insights Provided:</strong> Pinpoints high-density collision weekends where warehouse staging bays will be at maximum capacity.
+            <br><strong>What Users Can Do:</strong> Plan staff loading shifts and identify idle gaps between large corporate bookings.
+          </p>
+        </div>
+      </div>
+
+      <!-- Page 5.3 -->
+      <div class="page-breakdown-card">
+        <div class="page-breakdown-header">
+          <div class="page-title">
+            <span>Page 5.3: Rental Reservation &amp; Collision Engine Workspace (Modal Screen)</span>
+          </div>
+          <span class="page-type-badge page-type-modal">Modal Workspace Screen</span>
+        </div>
+
+        <div class="page-section-block">
+          <div class="page-section-title">1. Purpose &amp; Contribution to Module</div>
+          <p style="font-size: 0.85rem; color: #475569; line-height: 1.6;">
+            The primary booking creation form. It allows sales reps to build multi-line equipment reservations and mathematically validates that requested quantities are available across the specified date window, preventing double-booking.
+          </p>
+        </div>
+
+        <div class="io-grid">
+          <div class="input-box">
+            <div class="io-title">Information &amp; Data It Receives (Inputs)</div>
+            <table class="field-table">
+              <thead><tr><th>Booking Parameter</th><th>Input Control &amp; Validation</th></tr></thead>
+              <tbody>
+                <tr><td><code>customerId</code></td><td>Select dropdown linking corporate/individual client</td></tr>
+                <tr><td><code>startDate</code>, <code>expectedReturnDate</code></td><td>ISO DateTime inputs; calculates rental duration in days</td></tr>
+                <tr><td><code>items[]</code></td><td>Material selector adding line items with requested quantities</td></tr>
+                <tr><td><code>deliveryType</code>, <code>deliveryAddress</code></td><td>"Delivery &amp; Collection" (adds $150 fee) vs "Customer Pickup"</td></tr>
+                <tr><td><code>depositAmount</code>, <code>amountPaid</code></td><td>Customer deposit liability and upfront cash collection</td></tr>
+                <tr><td><code>notes</code></td><td>Event setup notes and venue access requirements</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="output-box">
+            <div class="io-title">Outputs &amp; Automated Cascades Produced</div>
+            <ul style="font-size: 0.8rem; color: #065f46; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>Collision Engine Evaluation:</strong> Validates <code>checkMaterialAvailability()</code> per line. If overbooked, blocks submission with error toast.</li>
+              <li><strong>Stock Reservation:</strong> Decrements <code>physicallyAvailable</code> and increments <code>reserved</code> on all booked models.</li>
+              <li><strong>Automated Invoicing:</strong> Generates linked <code>Invoice</code> with 8.5% VAT and delivery fees.</li>
+              <li><strong>Trust Vaulting:</strong> Enters deposit into <code>securityDeposits[]</code> in "Held" status.</li>
+              <li><strong>Automated Driver Routing:</strong> Creates a scheduled <code>DeliveryTask</code> for the fleet driver.</li>
+              <li><strong>Audit Trace:</strong> Logs <code>CREATE_RESERVATION</code> in the audit trail.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="insight-card">
+          <h4>Insights &amp; What Users Can Learn or Do</h4>
+          <p style="font-size: 0.85rem; color: #78350f; line-height: 1.6;">
+            <strong>Insights Provided:</strong> Real-time feedback shows exact available stock for the requested dates, preventing double-booking.
+            <br><strong>What Users Can Do:</strong> Build multi-equipment packages, quote pricing, collect deposits, and secure inventory holds.
+          </p>
+        </div>
+      </div>
+
+      <!-- Page 5.4 -->
+      <div class="page-breakdown-card">
+        <div class="page-breakdown-header">
+          <div class="page-title">
+            <span>Page 5.4: Rental Contract 360° Detail Drawer Screen</span>
+          </div>
+          <span class="page-type-badge page-type-drawer">Slide-Out Drawer Screen</span>
+        </div>
+
+        <div class="page-section-block">
+          <div class="page-section-title">1. Purpose &amp; Contribution to Module</div>
+          <p style="font-size: 0.85rem; color: #475569; line-height: 1.6;">
+            A slide-out drawer providing full inspection of an existing contract without navigating away from the active screen.
+          </p>
+        </div>
+
+        <div class="io-grid">
+          <div class="input-box">
+            <div class="io-title">Information &amp; Data It Receives (Inputs)</div>
+            <ul style="font-size: 0.8rem; color: #1e3a8a; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>Contract Selection:</strong> Clicked from Rentals table row, Dashboard upcoming list, or Calendar chip.</li>
+            </ul>
+          </div>
+
+          <div class="output-box">
+            <div class="io-title">Information Displayed (UI Elements)</div>
+            <ul style="font-size: 0.8rem; color: #065f46; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>Contract Header:</strong> Master contract number, customer name, and status badge.</li>
+              <li><strong>Staging &amp; Fulfillment Window:</strong> Start date, expected return date, responsible employee, and delivery address.</li>
+              <li><strong>Itemized Equipment Manifest:</strong> Material name, SKU, category, reserved quantity, daily rate, and line total.</li>
+              <li><strong>Billing &amp; Deposit Summary:</strong> Subtotal, VAT tax (8.5%), total cost, amount paid, outstanding balance, and security deposit held.</li>
+              <li><strong>Internal Notes:</strong> Special handling notes and venue delivery instructions.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="insight-card">
+          <h4>Insights &amp; What Users Can Learn or Do</h4>
+          <p style="font-size: 0.85rem; color: #78350f; line-height: 1.6;">
+            <strong>Insights Provided:</strong> Provides staging crews and dispatchers with full equipment packing manifests.
+            <br><strong>What Users Can Do:</strong> Verify truck manifest items before dispatch and review customer payment balances.
+          </p>
+        </div>
+      </div>
+
+      <!-- Page 5.5 & 5.6 -->
+      <div class="page-breakdown-card">
+        <div class="page-breakdown-header">
+          <div class="page-title">
+            <span>Page 5.5 &amp; 5.6: Rental Extension &amp; Overdue Resolution Workspaces</span>
+          </div>
+          <span class="page-type-badge page-type-modal">Modal Workspace Screens</span>
+        </div>
+
+        <div class="page-section-block">
+          <div class="page-section-title">1. Purpose &amp; Contribution to Module</div>
+          <p style="font-size: 0.85rem; color: #475569; line-height: 1.6;">
+            Manages booking exceptions: <code>RentalExtensionModal</code> evaluates whether extending an active rental conflicts with future confirmed bookings; <code>OverdueResolutionModal</code> assesses or waives late return penalties.
+          </p>
+        </div>
+
+        <div class="io-grid">
+          <div class="input-box">
+            <div class="io-title">Information &amp; Data Received (Inputs)</div>
+            <ul style="font-size: 0.8rem; color: #1e3a8a; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>Extension:</strong> New return date, extension justification reason, and managerial override toggle.</li>
+              <li><strong>Overdue:</strong> Root cause of delay (Weather/Traffic/Customer Delay), assessed late fee ($), and management waiver toggle.</li>
+            </ul>
+          </div>
+
+          <div class="output-box">
+            <div class="io-title">Outputs &amp; Business Results</div>
+            <ul style="font-size: 0.8rem; color: #065f46; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>Conflict Blocking:</strong> If an extension overlaps with a confirmed future customer, the engine blocks the action to prevent breach of contract.</li>
+              <li><strong>Extension Audit History:</strong> Appends extension record to <code>r.extensionHistory[]</code>.</li>
+              <li><strong>Late Fee Invoicing:</strong> If late fee is billed, increments invoice <code>lateFees</code> and <code>outstandingBalance</code>.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="insight-card">
+          <h4>Insights &amp; What Users Can Learn or Do</h4>
+          <p style="font-size: 0.85rem; color: #78350f; line-height: 1.6;">
+            <strong>Insights Provided:</strong> Distinguishes legitimate commercial extensions from negligent overdue returns.
+            <br><strong>What Users Can Do:</strong> Accommodate client extension requests safely or enforce contract late fee penalties.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         MODULE 6: MAINTENANCE & WORKSHOP
+         ========================================================================= -->
+    <section id="module-maintenance" class="content-card module-detail-section">
+      <div class="content-card-header">
+        <div>
+          <span class="badge badge-green" style="margin-bottom: 0.35rem;">Module 6 · Asset Care &amp; Workshop</span>
+          <h2>Return Check-In, Inspection &amp; Maintenance Workshop Module</h2>
+          <p>Multi-line return checklists, damage claims, workshop work orders, and certified inventory release</p>
+        </div>
+        <span class="badge badge-green">Mounted &amp; Verified</span>
+      </div>
+
+      <p style="font-size: 0.875rem; color: #334155; line-height: 1.6; margin-bottom: 1.5rem;">
+        <strong>Module Purpose &amp; Business Mandate:</strong> The quality assurance and reverse-logistics hub. It inspects returned gear, isolates damaged equipment, manages workshop repair work orders, and enforces a strict quality gate: no repaired asset can return to rentable stock without an explicit passing final inspection.
+      </p>
+
+      <!-- Page 6.1 -->
+      <div class="page-breakdown-card">
+        <div class="page-breakdown-header">
+          <div class="page-title">
+            <span>Page 6.1: Maintained Orders &amp; Restock Queue Tab Screen</span>
+          </div>
+          <span class="page-type-badge page-type-tab">Main Queue Screen</span>
+        </div>
+
+        <div class="page-section-block">
+          <div class="page-section-title">1. Purpose &amp; Contribution to Module</div>
+          <p style="font-size: 0.85rem; color: #475569; line-height: 1.6;">
+            Displays all rental contracts that have returned from events or are undergoing maintenance staging. Allows warehouse staff to inspect return conditions and trigger restock workflows.
+          </p>
+        </div>
+
+        <div class="io-grid">
+          <div class="input-box">
+            <div class="io-title">Inputs Received</div>
+            <ul style="font-size: 0.8rem; color: #1e3a8a; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>Sub-Filter:</strong> "All Orders", "Awaiting Return / Restock", "Restocked Back to Inventory".</li>
+              <li><strong>Search:</strong> Text query filtering by reservation number, customer name, or equipment.</li>
+              <li><strong>Restock Action:</strong> User clicks "Restock Back to Inventory" button on any returned order.</li>
+            </ul>
+          </div>
+
+          <div class="output-box">
+            <div class="io-title">Information Displayed</div>
+            <ul style="font-size: 0.8rem; color: #065f46; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>Contract Cards:</strong> Reservation number, customer name, rental dates, and equipment lines.</li>
+              <li><strong>Return Status:</strong> Badges indicating whether gear is awaiting intake inspection or restocked.</li>
+              <li><strong>Restock Trigger Button:</strong> Launches <code>BackToInventoryModal</code> for order restock.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="insight-card">
+          <h4>Insights &amp; What Users Can Learn or Do</h4>
+          <p style="font-size: 0.85rem; color: #78350f; line-height: 1.6;">
+            <strong>Insights Provided:</strong> Tracks reverse-logistics staging, showing how much gear is sitting on intake docks awaiting sorting.
+            <br><strong>What Users Can Do:</strong> Restock clean rental contracts back to available inventory.
+          </p>
+        </div>
+      </div>
+
+      <!-- Page 6.2 -->
+      <div class="page-breakdown-card">
+        <div class="page-breakdown-header">
+          <div class="page-title">
+            <span>Page 6.2: Workshop Repair Work Orders Tab Screen</span>
+          </div>
+          <span class="page-type-badge page-type-tab">Workshop Tab Screen</span>
+        </div>
+
+        <div class="page-section-block">
+          <div class="page-section-title">1. Purpose &amp; Contribution to Module</div>
+          <p style="font-size: 0.85rem; color: #475569; line-height: 1.6;">
+            The workshop management board tracking active repair jobs, assigned technicians, parts expenses, and quality inspection milestones.
+          </p>
+        </div>
+
+        <div class="io-grid">
+          <div class="input-box">
+            <div class="io-title">Inputs Received</div>
+            <ul style="font-size: 0.8rem; color: #1e3a8a; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>Status Updates:</strong> Changing status to Draft, In Progress, Awaiting Parts, Ready for Inspection, or Completed.</li>
+              <li><strong>New Work Order Button:</strong> Opens <code>WorkOrderModal</code>.</li>
+            </ul>
+          </div>
+
+          <div class="output-box">
+            <div class="io-title">Information Displayed</div>
+            <ul style="font-size: 0.8rem; color: #065f46; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>Work Order Cards:</strong> Work order number (e.g. <code>WO-2025-0384</code>), material name, assigned technician.</li>
+              <li><strong>Priority Badges:</strong> Urgent, High, Medium, Low.</li>
+              <li><strong>Cost Breakdown:</strong> Spare parts cost, labor cost, and total repair expense.</li>
+              <li><strong>Inspection Status:</strong> Green badge if final inspection passed; amber if awaiting inspection.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="insight-card">
+          <h4>Insights &amp; What Users Can Learn or Do</h4>
+          <p style="font-size: 0.85rem; color: #78350f; line-height: 1.6;">
+            <strong>Insights Provided:</strong> Reveals workshop repair turnaround velocity and highlights technician bottlenecks.
+            <br><strong>What Users Can Do:</strong> Create work orders, log repair hours, and certify repaired gear for inventory release.
+          </p>
+        </div>
+      </div>
+
+      <!-- Page 6.3 & 6.4 -->
+      <div class="page-breakdown-card">
+        <div class="page-breakdown-header">
+          <div class="page-title">
+            <span>Page 6.3 &amp; 6.4: Return Intake Dock &amp; Damage Reporting Workspaces</span>
+          </div>
+          <span class="page-type-badge page-type-modal">Modal Workspace Screens</span>
+        </div>
+
+        <div class="page-section-block">
+          <div class="page-section-title">1. Purpose &amp; Contribution to Module</div>
+          <p style="font-size: 0.85rem; color: #475569; line-height: 1.6;">
+            <code>ReturnCheckInModal</code> executes the multi-line intake checklist; <code>DamageReportModal</code> documents damage claims with photo evidence and customer dispute tracking.
+          </p>
+        </div>
+
+        <div class="io-grid">
+          <div class="input-box">
+            <div class="io-title">Data Ingested (Inputs)</div>
+            <table class="field-table">
+              <thead><tr><th>Form</th><th>Input Fields</th></tr></thead>
+              <tbody>
+                <tr><td>Check-In</td><td><code>returnedQty</code>, <code>damagedQty</code>, <code>missingQty</code> per item line; return condition grade</td></tr>
+                <tr><td>Damage Report</td><td><code>severity</code>, <code>suspectedCause</code>, <code>photoUrl</code>, <code>estimatedRepairCost</code>, <code>proposedCustomerCharge</code>, <code>disputeStatus</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="output-box">
+            <div class="io-title">Stock Segregation Outputs</div>
+            <ul style="font-size: 0.8rem; color: #065f46; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>Clean Units:</strong> $\text{returnedQty} - \text{damagedQty}$ increments <code>physicallyAvailable</code> immediately.</li>
+              <li><strong>Damaged Units:</strong> $\text{damagedQty}$ increments <code>underRepair</code> (quarantined from booking).</li>
+              <li><strong>Missing Units:</strong> $\text{missingQty}$ increments <code>retiredQuantity</code> (written off from fleet).</li>
+              <li><strong>Contract Transition:</strong> <code>rentedOut</code> decrements to zero; contract marked "Returned".</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="insight-card">
+          <h4>Insights &amp; What Users Can Learn or Do</h4>
+          <p style="font-size: 0.85rem; color: #78350f; line-height: 1.6;">
+            <strong>Insights Provided:</strong> Establishes evidentiary proof of equipment condition upon return, preventing dispute losses.
+            <br><strong>What Users Can Do:</strong> Process gear intake and propose customer security deposit deductions for negligent damage.
+          </p>
+        </div>
+      </div>
+
+      <!-- Page 6.5 -->
+      <div class="page-breakdown-card">
+        <div class="page-breakdown-header">
+          <div class="page-title">
+            <span>Page 6.5: Certified Inventory Restock Workspace (BackToInventoryModal Screen)</span>
+          </div>
+          <span class="page-type-badge page-type-modal">Quality Gate Modal</span>
+        </div>
+
+        <div class="page-section-block">
+          <div class="page-section-title">1. Purpose &amp; Contribution to Module</div>
+          <p style="font-size: 0.85rem; color: #475569; line-height: 1.6;">
+            Enforces the system's strict quality gate: gear cannot return to available inventory unless final inspection is passed and certified by a technician.
+          </p>
+        </div>
+
+        <div class="io-grid">
+          <div class="input-box">
+            <div class="io-title">Inputs Received</div>
+            <ul style="font-size: 0.8rem; color: #1e3a8a; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><code>condition</code>: Certified post-repair condition (Good or Excellent).</li>
+              <li><code>releaseNotes</code>: Technician certification statement.</li>
+              <li>Trigger: Form submit executes <code>updateWorkOrderStatus(..., 'Completed', true)</code> or <code>restockRentalToInventory()</code>.</li>
+            </ul>
+          </div>
+
+          <div class="output-box">
+            <div class="io-title">Outputs Produced</div>
+            <ul style="font-size: 0.8rem; color: #065f46; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>Stock Release:</strong> <code>underRepair</code> decrements by 1; <code>physicallyAvailable</code> increments by 1.</li>
+              <li><strong>Condition Restored:</strong> Equipment operational status returns to <code>Available</code>.</li>
+              <li><strong>Audit Logging:</strong> Logs <code>WORK_ORDER_COMPLETED</code> or <code>RESTOCK_TO_INVENTORY</code>.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="insight-card">
+          <h4>Insights &amp; What Users Can Learn or Do</h4>
+          <p style="font-size: 0.85rem; color: #78350f; line-height: 1.6;">
+            <strong>Insights Provided:</strong> Guarantees that damaged equipment is never prematurely dispatched to another customer without QA sign-off.
+            <br><strong>What Users Can Do:</strong> Release certified repaired assets back to available rental stock.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         MODULE 7: DIRECT SALES & FULFILLMENT
+         ========================================================================= -->
+    <section id="module-sales" class="content-card module-detail-section">
+      <div class="content-card-header">
+        <div>
+          <span class="badge badge-green" style="margin-bottom: 0.35rem;">Module 7 · Commerce &amp; Outflow</span>
+          <h2>Direct Sales &amp; Order Fulfillment Module</h2>
+          <p>Outright equipment sales, quotations, line-item gross profit math, and permanent stock write-off</p>
+        </div>
+        <span class="badge badge-green">Mounted &amp; Verified</span>
+      </div>
+
+      <p style="font-size: 0.875rem; color: #334155; line-height: 1.6; margin-bottom: 1.5rem;">
+        <strong>Module Purpose &amp; Business Mandate:</strong> Manages outright commercial sales of equipment (e.g. custom staging decks, lighting consumables, branded decor, or retired fleet units). Unlike rentals, fulfilled sales result in permanent asset liquidation from the balance sheet.
+      </p>
+
+      <!-- Page 7.1 -->
+      <div class="page-breakdown-card">
+        <div class="page-breakdown-header">
+          <div class="page-title">
+            <span>Page 7.1: Sales Orders &amp; Quotations Directory Screen</span>
+          </div>
+          <span class="page-type-badge page-type-main">Primary Main Screen</span>
+        </div>
+
+        <div class="page-section-block">
+          <div class="page-section-title">1. Purpose &amp; Contribution to Module</div>
+          <p style="font-size: 0.85rem; color: #475569; line-height: 1.6;">
+            Displays all direct sales transactions and quotation drafts. Tracks commercial sales revenue, accumulated gross profits, and pending fulfillment queues.
+          </p>
+        </div>
+
+        <div class="io-grid">
+          <div class="input-box">
+            <div class="io-title">Inputs Received</div>
+            <ul style="font-size: 0.8rem; color: #1e3a8a; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>Search:</strong> Text query filtering by order number, customer name, or invoice number.</li>
+              <li><strong>Status Tabs:</strong> "All", "Quotations", "Confirmed", and "Fulfilled".</li>
+              <li><strong>Fulfillment Trigger:</strong> User clicks "Fulfill" button on any Confirmed order.</li>
+            </ul>
+          </div>
+
+          <div class="output-box">
+            <div class="io-title">Information Displayed</div>
+            <ul style="font-size: 0.8rem; color: #065f46; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>3 Commercial KPI StatCards:</strong> Total Sales Revenue ($24,200), Accumulated Gross Profit (+$11,400 with margin %), and Open Fulfillment Queue count.</li>
+              <li><strong>Sales Orders Table:</strong> Order number, customer name, items count, total amount, gross profit ($), payment status, and order status badge.</li>
+              <li><strong>Action Toolbar:</strong> "Fulfill" button (permanently deducts inventory) and "New Sales Order" button.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="insight-card">
+          <h4>Insights &amp; What Users Can Learn or Do</h4>
+          <p style="font-size: 0.85rem; color: #78350f; line-height: 1.6;">
+            <strong>Insights Provided:</strong> Reveals profitability of direct equipment sales compared to rental income.
+            <br><strong>What Users Can Do:</strong> Fulfill confirmed orders to permanently deduct inventory and generate sales invoices.
+          </p>
+        </div>
+      </div>
+
+      <!-- Page 7.2 -->
+      <div class="page-breakdown-card">
+        <div class="page-breakdown-header">
+          <div class="page-title">
+            <span>Page 7.2: Direct Sales Order Builder (Modal Screen)</span>
+          </div>
+          <span class="page-type-badge page-type-modal">Modal Workspace Screen</span>
+        </div>
+
+        <div class="page-section-block">
+          <div class="page-section-title">1. Purpose &amp; Contribution to Module</div>
+          <p style="font-size: 0.85rem; color: #475569; line-height: 1.6;">
+            Allows sales representatives to build multi-item equipment sales orders, calculate gross profit margins in real time, and record customer payments.
+          </p>
+        </div>
+
+        <div class="io-grid">
+          <div class="input-box">
+            <div class="io-title">Data Ingested (Inputs)</div>
+            <table class="field-table">
+              <thead><tr><th>Field</th><th>Description</th></tr></thead>
+              <tbody>
+                <tr><td><code>customerId</code></td><td>Select customer account</td></tr>
+                <tr><td><code>items[]</code></td><td>Material lines with unit selling price and catalog purchase cost</td></tr>
+                <tr><td><code>discount</code></td><td>Commercial discount deducted from subtotal</td></tr>
+                <tr><td><code>paymentMethod</code></td><td>Cash, Bank Transfer, Credit Card, Mobile Payment</td></tr>
+                <tr><td><code>orderStatus</code></td><td>"Quotation" vs "Confirmed"</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="output-box">
+            <div class="io-title">Outputs Produced</div>
+            <ul style="font-size: 0.8rem; color: #065f46; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>Gross Profit Formulation:</strong>
+                $$\text{Gross Profit} = \sum (\text{unitPrice} - \text{purchaseCost}) \times \text{quantity} - \text{discount}$$
+              </li>
+              <li><strong>Automated Sales Invoicing:</strong> Creates linked invoice in BillingView.</li>
+              <li><strong>Permanent Fleet Deduction:</strong> On fulfillment, permanently reduces <code>totalOwned</code> and <code>physicallyAvailable</code>.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="insight-card">
+          <h4>Insights &amp; What Users Can Learn or Do</h4>
+          <p style="font-size: 0.85rem; color: #78350f; line-height: 1.6;">
+            <strong>Insights Provided:</strong> Real-time margin calculation prevents sales reps from discounting equipment below purchase cost.
+            <br><strong>What Users Can Do:</strong> Issue price quotations, confirm sales orders, and collect customer payments.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         MODULE 8: BILLING & DEPOSIT VAULT
+         ========================================================================= -->
+    <section id="module-billing" class="content-card module-detail-section">
+      <div class="content-card-header">
+        <div>
+          <span class="badge badge-green" style="margin-bottom: 0.35rem;">Module 8 · Finance &amp; Liability</span>
+          <h2>Billing, Invoices &amp; Security Deposit Liability Vault Module</h2>
+          <p>Receivables tracking, partial payments, verbal agreements, and segregated deposit liability trust</p>
+        </div>
+        <span class="badge badge-green">Mounted &amp; Verified</span>
+      </div>
+
+      <p style="font-size: 0.875rem; color: #334155; line-height: 1.6; margin-bottom: 1.5rem;">
+        <strong>Module Purpose &amp; Business Mandate:</strong> Manages commercial receivables and maintains legal fiduciary compliance over customer security deposits. It isolates customer trust funds from operating revenue, preventing unearned deposits from being spent as revenue.
+      </p>
+
+      <!-- Page 8.1 -->
+      <div class="page-breakdown-card">
+        <div class="page-breakdown-header">
+          <div class="page-title">
+            <span>Page 8.1: Invoices &amp; Accounts Receivable Screen</span>
+          </div>
+          <span class="page-type-badge page-type-main">Primary Invoices Screen</span>
+        </div>
+
+        <div class="page-section-block">
+          <div class="page-section-title">1. Purpose &amp; Contribution to Module</div>
+          <p style="font-size: 0.85rem; color: #475569; line-height: 1.6;">
+            The accounts receivable ledger tracking open invoices generated by rentals and direct sales. Allows accountants to log incremental partial payments and record verbal credit terms.
+          </p>
+        </div>
+
+        <div class="io-grid">
+          <div class="input-box">
+            <div class="io-title">Inputs Received</div>
+            <ul style="font-size: 0.8rem; color: #1e3a8a; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>Search:</strong> Text query filtering by invoice number, customer name, or contract reference.</li>
+              <li><strong>Tabs:</strong> "All Invoices", "Unpaid", "Partially Paid", "Paid".</li>
+              <li><strong>Action Buttons:</strong> "Record Payment", "Verbal Agreement", "Edit Invoice", "Delete Invoice".</li>
+            </ul>
+          </div>
+
+          <div class="output-box">
+            <div class="io-title">Information Displayed</div>
+            <ul style="font-size: 0.8rem; color: #065f46; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>Invoices Table:</strong> Invoice number, contract reference, customer name, issue/due dates, total amount, amount paid, outstanding balance, and payment status badge.</li>
+              <li><strong>Verbal Agreement Flag:</strong> Amber badge signaling invoices with verbal payment promises pending management review.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="insight-card">
+          <h4>Insights &amp; What Users Can Learn or Do</h4>
+          <p style="font-size: 0.85rem; color: #78350f; line-height: 1.6;">
+            <strong>Insights Provided:</strong> Real-time visibility into outstanding receivables ($18K) and overdue client balances.
+            <br><strong>What Users Can Do:</strong> Log partial payments, record verbal payment promises, or modify invoice line items.
+          </p>
+        </div>
+      </div>
+
+      <!-- Page 8.2 -->
+      <div class="page-breakdown-card">
+        <div class="page-breakdown-header">
+          <div class="page-title">
+            <span>Page 8.2: Segregated Security Deposit Trust Vault Screen</span>
+          </div>
+          <span class="page-type-badge page-type-tab">Fiduciary Trust Screen</span>
+        </div>
+
+        <div class="page-section-block">
+          <div class="page-section-title">1. Purpose &amp; Contribution to Module</div>
+          <p style="font-size: 0.85rem; color: #475569; line-height: 1.6;">
+            The fiduciary trust vault isolating customer security deposits. Ensures deposits are tracked separately from revenue until refunded or forfeited to cover damaged equipment replacement values.
+          </p>
+        </div>
+
+        <div class="io-grid">
+          <div class="input-box">
+            <div class="io-title">Inputs Received</div>
+            <ul style="font-size: 0.8rem; color: #1e3a8a; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>Tab Selector:</strong> User clicks "Security Deposits Vault" tab in BillingView.</li>
+              <li><strong>Action Triggers:</strong> User clicks "Deduct", "Refund", "Edit Deposit", or "Delete Deposit".</li>
+            </ul>
+          </div>
+
+          <div class="output-box">
+            <div class="io-title">Information Displayed</div>
+            <ul style="font-size: 0.8rem; color: #065f46; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>Security Deposits Table:</strong> Deposit ID (e.g. <code>DEP-01</code>), rental reference, customer name, received amount, deducted amount, refunded amount, and remaining liability.</li>
+              <li><strong>Trust Status Badge:</strong> Held (blue), Partially Deducted (amber), Deducted (red), Refunded (gray).</li>
+              <li><strong>Deduction Audit Notes:</strong> Itemized justification of equipment damage replacement costs offset by the deposit.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="insight-card">
+          <h4>Insights &amp; What Users Can Learn or Do</h4>
+          <p style="font-size: 0.85rem; color: #78350f; line-height: 1.6;">
+            <strong>Insights Provided:</strong> Isolates total customer deposit liability ($14.5K), preventing premature revenue recognition.
+            <br><strong>What Users Can Do:</strong> Forfeit deposits against itemized equipment damage replacement values or refund deposits upon clean returns.
+          </p>
+        </div>
+      </div>
+
+      <!-- Page 8.3 & 8.4 -->
+      <div class="page-breakdown-card">
+        <div class="page-breakdown-header">
+          <div class="page-title">
+            <span>Page 8.3 &amp; 8.4: Payment Recording &amp; Deposit Forfeiture Workspaces</span>
+          </div>
+          <span class="page-type-badge page-type-modal">Modal Workspace Screens</span>
+        </div>
+
+        <div class="page-section-block">
+          <div class="page-section-title">1. Purpose &amp; Contribution to Module</div>
+          <p style="font-size: 0.85rem; color: #475569; line-height: 1.6;">
+            <code>PaymentModal</code> records cash/wire receipts; <code>depositModal</code> (deduct/refund) manages deposit trust liquidations.
+          </p>
+        </div>
+
+        <div class="io-grid">
+          <div class="input-box">
+            <div class="io-title">Data Ingested (Inputs)</div>
+            <table class="field-table">
+              <thead><tr><th>Workspace</th><th>Input Fields</th></tr></thead>
+              <tbody>
+                <tr><td>Payment Modal</td><td><code>amount</code>, <code>method</code> (Cash/Wire/Card), <code>referenceNumber</code></td></tr>
+                <tr><td>Deposit Deduct</td><td><code>deductionAmount</code>, itemized damaged equipment selector, written justification</td></tr>
+                <tr><td>Deposit Refund</td><td><code>refundAmount</code> (returns trust funds to customer)</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="output-box">
+            <div class="io-title">Financial State Results</div>
+            <ul style="font-size: 0.8rem; color: #065f46; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>Invoice Balance:</strong> Decrements <code>outstandingBalance</code>; transitions status to Partial or Paid.</li>
+              <li><strong>Deposit Trust Balance:</strong>
+                $$\text{remainingLiability} = \max(0, \text{received} - \text{deducted} - \text{refunded})$$
+              </li>
+              <li><strong>Audit Trace:</strong> Logs <code>RECORD_PAYMENT</code>, <code>DEPOSIT_DEDUCTION</code>, or <code>DEPOSIT_REFUND</code>.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="insight-card">
+          <h4>Insights &amp; What Users Can Learn or Do</h4>
+          <p style="font-size: 0.85rem; color: #78350f; line-height: 1.6;">
+            <strong>Insights Provided:</strong> Maintains clean cash accounting and protects enterprise legal compliance.
+            <br><strong>What Users Can Do:</strong> Collect partial invoice payments and execute deposit deductions with itemized damage receipts.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         MODULE 9: CUSTOMERS & 360 PROFILE
+         ========================================================================= -->
+    <section id="module-customers" class="content-card module-detail-section">
+      <div class="content-card-header">
+        <div>
+          <span class="badge badge-green" style="margin-bottom: 0.35rem;">Module 9 · CRM &amp; Clients</span>
+          <h2>Customer Relationship Management &amp; 360° Profile Module</h2>
+          <p>Client accounts, corporate contracts, credit limits, and unified slide-out profile</p>
+        </div>
+        <span class="badge badge-green">Mounted &amp; Verified</span>
+      </div>
+
+      <p style="font-size: 0.875rem; color: #334155; line-height: 1.6; margin-bottom: 1.5rem;">
+        <strong>Module Purpose &amp; Business Mandate:</strong> Manages client relationship data, distinguishing between corporate event agencies and individual private clients. Provides a comprehensive 360° slide-out dossier consolidating all customer touchpoints across reservations, invoices, damage disputes, and signed master contracts.
+      </p>
+
+      <!-- Page 9.1 -->
+      <div class="page-breakdown-card">
+        <div class="page-breakdown-header">
+          <div class="page-title">
+            <span>Page 9.1: Customer Directory Screen</span>
+          </div>
+          <span class="page-type-badge page-type-main">Primary Main Screen</span>
+        </div>
+
+        <div class="page-section-block">
+          <div class="page-section-title">1. Purpose &amp; Contribution to Module</div>
+          <p style="font-size: 0.85rem; color: #475569; line-height: 1.6;">
+            The central customer directory displaying client accounts, credit status, total outstanding receivables, and active security deposits held in trust.
+          </p>
+        </div>
+
+        <div class="io-grid">
+          <div class="input-box">
+            <div class="io-title">Inputs Received</div>
+            <ul style="font-size: 0.8rem; color: #1e3a8a; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>Filter Pills:</strong> "All", "Companies", "Individuals", "VIP".</li>
+              <li><strong>Search:</strong> Text query filtering by customer name, contact person, phone, or email.</li>
+              <li><strong>Row Selection:</strong> Clicking any customer row opens the 360° Profile Drawer.</li>
+              <li><strong>Add Customer Button:</strong> Launches <code>CustomerModal</code>.</li>
+            </ul>
+          </div>
+
+          <div class="output-box">
+            <div class="io-title">Information Displayed</div>
+            <ul style="font-size: 0.8rem; color: #065f46; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>Customer Directory Table:</strong> Client name, type (Company vs Individual), contact person, phone/email, balance, deposits held, open damage claims, and status badge (Active, VIP, Restricted).</li>
+              <li><strong>Financial Rollups:</strong> Total customer balance and total deposits held across all clients.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="insight-card">
+          <h4>Insights &amp; What Users Can Learn or Do</h4>
+          <p style="font-size: 0.85rem; color: #78350f; line-height: 1.6;">
+            <strong>Insights Provided:</strong> Identifies high-risk accounts with outstanding unpaid balances or open damage disputes.
+            <br><strong>What Users Can Do:</strong> Inspect customer profiles, manage credit status, and register new client accounts.
+          </p>
+        </div>
+      </div>
+
+      <!-- Page 9.2 -->
+      <div class="page-breakdown-card">
+        <div class="page-breakdown-header">
+          <div class="page-title">
+            <span>Page 9.2: Customer 360° Comprehensive Profile Drawer Screen</span>
+          </div>
+          <span class="page-type-badge page-type-drawer">Slide-Out Dossier Screen</span>
+        </div>
+
+        <div class="page-section-block">
+          <div class="page-section-title">1. Purpose &amp; Contribution to Module</div>
+          <p style="font-size: 0.85rem; color: #475569; line-height: 1.6;">
+            A slide-out drawer providing a complete 360-degree commercial profile of a customer, pulling data from rentals, billing, and maintenance into a single screen.
+          </p>
+        </div>
+
+        <div class="io-grid">
+          <div class="input-box">
+            <div class="io-title">Inputs Received</div>
+            <ul style="font-size: 0.8rem; color: #1e3a8a; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li>Customer row click in CustomersView or reservation drawer customer link.</li>
+            </ul>
+          </div>
+
+          <div class="output-box">
+            <div class="io-title">Information Displayed</div>
+            <ul style="font-size: 0.8rem; color: #065f46; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>4 Master Client Metrics:</strong> Total Lifetime Rentals count, Total Sales Orders count, Active Security Deposits Held ($), and Open Damage Claims count.</li>
+              <li><strong>Credit &amp; Contract Health:</strong> Current outstanding balance ($) and master rental contract signed badge.</li>
+              <li><strong>Contact &amp; Tax Data:</strong> VAT tax ID, corporate billing address, and phone/email.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="insight-card">
+          <h4>Insights &amp; What Users Can Learn or Do</h4>
+          <p style="font-size: 0.85rem; color: #78350f; line-height: 1.6;">
+            <strong>Insights Provided:</strong> Provides sales reps with complete client context before negotiating volume discounts.
+            <br><strong>What Users Can Do:</strong> Check signed master contract status and review outstanding damage disputes.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         MODULE 10: SUPPLIERS & PROCUREMENT
+         ========================================================================= -->
+    <section id="module-suppliers" class="content-card module-detail-section">
+      <div class="content-card-header">
+        <div>
+          <span class="badge badge-green" style="margin-bottom: 0.35rem;">Module 10 · Supply Chain</span>
+          <h2>Supplier &amp; Vendor Procurement Management Module</h2>
+          <p>Wholesale vendor registry, category authorizations, commercial warranties, and trade payables</p>
+        </div>
+        <span class="badge badge-green">Mounted &amp; Verified</span>
+      </div>
+
+      <p style="font-size: 0.875rem; color: #334155; line-height: 1.6; margin-bottom: 1.5rem;">
+        <strong>Module Purpose &amp; Business Mandate:</strong> Manages supply chain relationships with equipment manufacturers and wholesale distributors. Tracks authorized equipment categories, commercial warranty terms, cumulative fleet procurement spending, and trade payables.
+      </p>
+
+      <!-- Page 10.1 -->
+      <div class="page-breakdown-card">
+        <div class="page-breakdown-header">
+          <div class="page-title">
+            <span>Page 10.1: Supplier Directory &amp; Trade Payables Screen</span>
+          </div>
+          <span class="page-type-badge page-type-main">Primary Main Screen</span>
+        </div>
+
+        <div class="page-section-block">
+          <div class="page-section-title">1. Purpose &amp; Contribution to Module</div>
+          <p style="font-size: 0.85rem; color: #475569; line-height: 1.6;">
+            The master directory of authorized equipment vendors and manufacturers. Provides category filters and tracks total capital spending per vendor.
+          </p>
+        </div>
+
+        <div class="io-grid">
+          <div class="input-box">
+            <div class="io-title">Inputs Received</div>
+            <ul style="font-size: 0.8rem; color: #1e3a8a; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>Category Filter:</strong> Dropdown filtering vendors by supplied equipment category.</li>
+              <li><strong>Search:</strong> Text query filtering by company name, contact person, or category tags.</li>
+              <li><strong>Add Supplier Button:</strong> Launches <code>SupplierModal</code>.</li>
+            </ul>
+          </div>
+
+          <div class="output-box">
+            <div class="io-title">Information Displayed</div>
+            <ul style="font-size: 0.8rem; color: #065f46; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>Suppliers Table:</strong> Vendor company name, contact person, email, phone, address, supplied categories tags, cumulative purchases ($), outstanding trade balance ($), and warranty terms.</li>
+              <li><strong>Procurement Spending Rollups:</strong> Total purchases amount and total outstanding payables across all vendors.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="insight-card">
+          <h4>Insights &amp; What Users Can Learn or Do</h4>
+          <p style="font-size: 0.85rem; color: #78350f; line-height: 1.6;">
+            <strong>Insights Provided:</strong> Identifies primary equipment suppliers and tracks outstanding trade payables.
+            <br><strong>What Users Can Do:</strong> Register new equipment vendors and check warranty coverage terms for repairs.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         MODULE 11: EXECUTIVE REPORTS & ANALYTICS
+         ========================================================================= -->
+    <section id="module-reports" class="content-card module-detail-section">
+      <div class="content-card-header">
+        <div>
+          <span class="badge badge-green" style="margin-bottom: 0.35rem;">Module 11 · Business Intelligence</span>
+          <h2>Executive Reports &amp; Audited Analytics Module</h2>
+          <p>Financial statements, inventory valuation &amp; depreciation, and maintenance loss reports</p>
+        </div>
+        <span class="badge badge-green">Mounted &amp; Verified</span>
+      </div>
+
+      <p style="font-size: 0.875rem; color: #334155; line-height: 1.6; margin-bottom: 1.5rem;">
+        <strong>Module Purpose &amp; Business Mandate:</strong> Provides audited business intelligence and executive reporting across three core analytical domains: Financial P&amp;L Statements, Inventory Valuation &amp; Asset Depreciation, and Maintenance Losses.
+      </p>
+
+      <!-- Page 11.1 -->
+      <div class="page-breakdown-card">
+        <div class="page-breakdown-header">
+          <div class="page-title">
+            <span>Page 11.1: Financial Statement (P&amp;L) Report Screen</span>
+          </div>
+          <span class="page-type-badge page-type-tab">Report Tab Screen</span>
+        </div>
+
+        <div class="page-section-block">
+          <div class="page-section-title">1. Purpose &amp; Contribution to Module</div>
+          <p style="font-size: 0.85rem; color: #475569; line-height: 1.6;">
+            Aggregates earned rental revenues, direct sales income, net gross margins, and maintenance expenses across custom accounting periods (Q2 2025, June 2025, 2025 YTD).
+          </p>
+        </div>
+
+        <div class="io-grid">
+          <div class="input-box">
+            <div class="io-title">Inputs Received</div>
+            <ul style="font-size: 0.8rem; color: #1e3a8a; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>Report Type Selector:</strong> "Financial Statement (P&amp;L)", "Inventory Valuation &amp; Assets", "Maintenance &amp; Damage Losses".</li>
+              <li><strong>Period Selector:</strong> "Q2 2025", "June 2025", "2025 YTD".</li>
+              <li><strong>Export Buttons:</strong> "Export CSV", "Print Official PDF".</li>
+            </ul>
+          </div>
+
+          <div class="output-box">
+            <div class="io-title">Information Displayed</div>
+            <ul style="font-size: 0.8rem; color: #065f46; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>4 Master KPI Cards:</strong> Total Combined Revenue ($122K), Net Gross Margin (48.6%), Equipment Asset Value ($890K), and Maintenance Losses ($12.5K).</li>
+              <li><strong>Audited P&amp;L Statement Table:</strong> Departmental revenue, gross profit, and margin percentages.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="insight-card">
+          <h4>Insights &amp; What Users Can Learn or Do</h4>
+          <p style="font-size: 0.85rem; color: #78350f; line-height: 1.6;">
+            <strong>Insights Provided:</strong> Provides verified financial metrics for executive meetings, board reviews, and tax reporting.
+            <br><strong>What Users Can Do:</strong> Filter accounting periods and trigger official CSV/PDF statement downloads.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         MODULE 12: USERS & ROLES RBAC
+         ========================================================================= -->
+    <section id="module-users" class="content-card module-detail-section">
+      <div class="content-card-header">
+        <div>
+          <span class="badge badge-green" style="margin-bottom: 0.35rem;">Module 12 · Security &amp; Governance</span>
+          <h2>User Accounts, Security Roles &amp; Permissions Module</h2>
+          <p>6 RBAC roles, branch assignments, user provisioning, and instant persona assumption</p>
+        </div>
+        <span class="badge badge-green">Mounted &amp; Verified</span>
+      </div>
+
+      <p style="font-size: 0.875rem; color: #334155; line-height: 1.6; margin-bottom: 1.5rem;">
+        <strong>Module Purpose &amp; Business Mandate:</strong> Governs enterprise security, user provisioning, and role-based access control (RBAC). Defines access scopes across 6 roles, manages branch depot assignments, and features an instant persona assumption mechanism to test role restrictions in real time.
+      </p>
+
+      <!-- Page 12.1 -->
+      <div class="page-breakdown-card">
+        <div class="page-breakdown-header">
+          <div class="page-title">
+            <span>Page 12.1: User Accounts Directory &amp; Permissions Matrix Screen</span>
+          </div>
+          <span class="page-type-badge page-type-main">Primary Main Screen</span>
+        </div>
+
+        <div class="page-section-block">
+          <div class="page-section-title">1. Purpose &amp; Contribution to Module</div>
+          <p style="font-size: 0.85rem; color: #475569; line-height: 1.6;">
+            Displays the 6 role definitions with access scopes and restrictions, alongside the active user accounts table.
+          </p>
+        </div>
+
+        <div class="io-grid">
+          <div class="input-box">
+            <div class="io-title">Inputs Received</div>
+            <ul style="font-size: 0.8rem; color: #1e3a8a; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>Role Filter:</strong> All, Admin, General Management, Stock Manager, Accountant, Driver, Courier.</li>
+              <li><strong>Search:</strong> Text query filtering by user name, email, branch, or department.</li>
+              <li><strong>Assume User Trigger:</strong> User clicks "Assume User Perspective" on any table row.</li>
+              <li><strong>Add User Button:</strong> Opens <code>UserModal</code>.</li>
+            </ul>
+          </div>
+
+          <div class="output-box">
+            <div class="io-title">Information Displayed</div>
+            <ul style="font-size: 0.8rem; color: #065f46; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>6 Role Definition Cards:</strong> Administrator, General Management, Stock Manager, Accountant, Driver, Courier (with access scopes and restrictions).</li>
+              <li><strong>User Accounts Table:</strong> User avatar, name, email, role badge, warehouse branch, department, and status badge (Active/Pending/Suspended).</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="insight-card">
+          <h4>Insights &amp; What Users Can Learn or Do</h4>
+          <p style="font-size: 0.85rem; color: #78350f; line-height: 1.6;">
+            <strong>Insights Provided:</strong> Verifies that operational floor staff cannot access sensitive commercial pricing or billing records.
+            <br><strong>What Users Can Do:</strong> Assume different roles to test access control and provision new user accounts.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         MODULE 13: LOGISTICS (UNMOUNTED)
+         ========================================================================= -->
+    <section id="module-logistics" class="content-card module-detail-section" style="border: 1px solid #fde68a;">
+      <div class="content-card-header">
+        <div>
+          <span class="badge badge-amber" style="margin-bottom: 0.35rem;">Module 13 · Field Operations · Unmounted</span>
+          <h2 style="color: #78350f;">Logistics, Route Dispatch &amp; Electronic POD Module</h2>
+          <p>Vehicle routing, driver task lifecycles, and electronic Proof of Delivery with signature capture</p>
+        </div>
+        <span class="badge badge-amber">Authored in Source · Unmounted</span>
+      </div>
+
+      <p style="font-size: 0.875rem; color: #334155; line-height: 1.6; margin-bottom: 1.5rem;">
+        <strong>Module Purpose &amp; Business Mandate:</strong> A fully authored transportation management component located in <code>src/components/logistics/LogisticsView.tsx</code>. Coordinates delivery and collection trips, assigns vehicles, and captures electronic Proof of Delivery (e-POD) with signature timestamps.
+      </p>
+
+      <!-- Page 13.1 -->
+      <div class="page-breakdown-card">
+        <div class="page-breakdown-header">
+          <div class="page-title">
+            <span>Page 13.1: Logistics Dispatch &amp; Route Fleet Console Screen</span>
+          </div>
+          <span class="page-type-badge page-type-main">Authored Route Screen</span>
+        </div>
+
+        <div class="page-section-block">
+          <div class="page-section-title">1. Purpose &amp; Contribution to Module</div>
+          <p style="font-size: 0.85rem; color: #475569; line-height: 1.6;">
+            Coordinates delivery tasks, manages vehicle routing, and filters assignments so mobile drivers only see tasks assigned to their specific vehicle ID.
+          </p>
+        </div>
+
+        <div class="io-grid">
+          <div class="input-box">
+            <div class="io-title">Inputs Received</div>
+            <ul style="font-size: 0.8rem; color: #1e3a8a; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>Tabs:</strong> "All", "In Transit", "Assigned", "Completed", "Failed / Disputed".</li>
+              <li><strong>Driver Filter:</strong> Automatically filters to <code>t.assignedPersonId === currentUser.id</code> if role is driver/courier.</li>
+              <li><strong>Status Update Trigger:</strong> Marking task "Completed" launches <code>ProofOfDeliveryModal</code>.</li>
+            </ul>
+          </div>
+
+          <div class="output-box">
+            <div class="io-title">Information Displayed</div>
+            <ul style="font-size: 0.8rem; color: #065f46; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>Trip Task Cards:</strong> Task number (e.g. <code>TASK-2025-501</code>), trip type (Delivery vs Collection), customer name, delivery address, scheduled time, vehicle info, and equipment manifest.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="insight-card">
+          <h4>Insights &amp; What Users Can Learn or Do</h4>
+          <p style="font-size: 0.85rem; color: #78350f; line-height: 1.6;">
+            <strong>Insights Provided:</strong> Provides full visibility into mobile fleet transit status.
+            <br><strong>What Users Can Do:</strong> Dispatch vehicles, capture electronic signatures, and log transit damage incidents.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         MODULE 14: SETTINGS (UNMOUNTED)
+         ========================================================================= -->
+    <section id="module-settings" class="content-card module-detail-section" style="border: 1px solid #fde68a;">
+      <div class="content-card-header">
+        <div>
+          <span class="badge badge-amber" style="margin-bottom: 0.35rem;">Module 14 · System Governance · Unmounted</span>
+          <h2 style="color: #78350f;">System Configuration &amp; Branch Settings Module</h2>
+          <p>Depot addresses, return grace periods, tax rates, and deposit retention policies</p>
+        </div>
+        <span class="badge badge-amber">Authored in Source · Unmounted</span>
+      </div>
+
+      <p style="font-size: 0.875rem; color: #334155; line-height: 1.6; margin-bottom: 1.5rem;">
+        <strong>Module Purpose &amp; Business Mandate:</strong> Located in <code>src/components/admin/SettingsView.tsx</code>, this component configures enterprise operational parameters including operating branch warehouses, return grace hours, default sales tax rates, and automated overdue alerts.
+      </p>
+
+      <!-- Page 14.1 -->
+      <div class="page-breakdown-card">
+        <div class="page-breakdown-header">
+          <div class="page-title">
+            <span>Page 14.1: Enterprise System Configuration Screen</span>
+          </div>
+          <span class="page-type-badge page-type-main">Authored Settings Screen</span>
+        </div>
+
+        <div class="io-grid">
+          <div class="input-box">
+            <div class="io-title">Inputs Received</div>
+            <ul style="font-size: 0.8rem; color: #1e3a8a; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><code>gracePeriodHours</code>: Slider setting grace hours before late fees trigger (default 2 hrs).</li>
+              <li><code>defaultTaxRate</code>: Input setting standard sales/rental tax rate (default 8.5%).</li>
+              <li><code>automaticOverdueAlerts</code>: Toggle triggering notifications upon return deadline breach.</li>
+            </ul>
+          </div>
+
+          <div class="output-box">
+            <div class="io-title">Information Displayed</div>
+            <ul style="font-size: 0.8rem; color: #065f46; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>Operating Warehouses Table:</strong> Central Warehouse, East Branch Depot, North Hub Staging.</li>
+              <li><strong>Policy Forms:</strong> Grace period sliders, tax rate inputs, and deposit retention rules.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="insight-card">
+          <h4>Insights &amp; What Users Can Learn or Do</h4>
+          <p style="font-size: 0.85rem; color: #78350f; line-height: 1.6;">
+            <strong>Insights Provided:</strong> Dictates system-wide business rules governing automatic late fee penalties.
+            <br><strong>What Users Can Do:</strong> Configure branch depot locations and set default corporate tax calculations.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         MODULE 15: AUDIT LOG (UNMOUNTED)
+         ========================================================================= -->
+    <section id="module-audit" class="content-card module-detail-section" style="border: 1px solid #fde68a;">
+      <div class="content-card-header">
+        <div>
+          <span class="badge badge-amber" style="margin-bottom: 0.35rem;">Module 15 · Security &amp; Audit · Unmounted</span>
+          <h2 style="color: #78350f;">Security Audit Trail &amp; Compliance Log Module</h2>
+          <p>Immutable operational event history recording before/after values and user identities</p>
+        </div>
+        <span class="badge badge-amber">Authored in Source · Unmounted</span>
+      </div>
+
+      <p style="font-size: 0.875rem; color: #334155; line-height: 1.6; margin-bottom: 1.5rem;">
+        <strong>Module Purpose &amp; Business Mandate:</strong> Located in <code>src/components/admin/AuditLogView.tsx</code>, this module provides an immutable compliance history of every transaction, user mutation, inventory threshold change, and financial settlement across 8 functional modules.
+      </p>
+
+      <!-- Page 15.1 -->
+      <div class="page-breakdown-card">
+        <div class="page-breakdown-header">
+          <div class="page-title">
+            <span>Page 15.1: Immutable Security Audit Trail Screen</span>
+          </div>
+          <span class="page-type-badge page-type-main">Authored Audit Screen</span>
+        </div>
+
+        <div class="io-grid">
+          <div class="input-box">
+            <div class="io-title">Inputs Received</div>
+            <ul style="font-size: 0.8rem; color: #1e3a8a; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>Module Filter Pills:</strong> All, Inventory, Rentals, Customers, Logistics, Sales, Billing, Maintenance, Security.</li>
+              <li><strong>Search:</strong> Text query filtering by user name, action code, record ID, or description.</li>
+              <li><strong>Engine Ingestion:</strong> Ingests all records from <code>AppContext.auditLogs[]</code>.</li>
+            </ul>
+          </div>
+
+          <div class="output-box">
+            <div class="io-title">Information Displayed</div>
+            <ul style="font-size: 0.8rem; color: #065f46; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+              <li><strong>7-Year Retention Compliance Banner:</strong> Verification banner signaling compliance with commercial auditing standards.</li>
+              <li><strong>Audit Records Table:</strong> Timestamp (YYYY-MM-DD HH:MM:SS), user name, role badge, action code (e.g. <code>CREATE_RESERVATION</code>), module badge, record ID, description, and before/after values comparison.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="insight-card">
+          <h4>Insights &amp; What Users Can Learn or Do</h4>
+          <p style="font-size: 0.85rem; color: #78350f; line-height: 1.6;">
+            <strong>Insights Provided:</strong> Provides forensic traceability of who modified equipment thresholds, approved write-offs, or settled damage claims.
+            <br><strong>What Users Can Do:</strong> Inspect historical transactions and conduct compliance audits.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Document Footer -->
+  <footer class="doc-footer">
+    <div class="doc-footer-inner">
+      <div>
+        <strong style="color: #ffffff; display: block; font-size: 1rem;">Stock Management System UI Specification</strong>
+        <span>Senior Business Analyst &amp; Software Architect Technical Report · Event Operations Suite</span>
+      </div>
+      <div>
+        <span style="font-family: var(--font-mono); font-size: 0.75rem; color: #94a3b8;">Frontend Stack: React 19 · Vite 8 · Tailwind v4 · TypeScript 5.7</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

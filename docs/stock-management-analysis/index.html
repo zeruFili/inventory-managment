@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stock Management System — UI Workflow Analysis & Module Documentation</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Navigation Header -->
+  <header class="doc-header">
+    <div class="doc-header-content">
+      <a href="index.html" class="doc-brand">
+        <span class="doc-brand-badge">Doqa Suite</span>
+        <div>
+          <span class="doc-brand-title">Stock Management System</span>
+          <span class="doc-brand-subtitle">Frontend Architecture & UI Analysis</span>
+        </div>
+      </a>
+      <nav class="doc-nav">
+        <a href="index.html" class="doc-nav-link active">Overview</a>
+        <a href="modules.html" class="doc-nav-link">Module Directory</a>
+        <a href="module-details.html" class="doc-nav-link">Module Details</a>
+        <a href="workflows.html" class="doc-nav-link">Workflows</a>
+        <a href="architecture.html" class="doc-nav-link">Architecture</a>
+        <a href="data-analysis.html" class="doc-nav-link">Data & Logic</a>
+        <a href="reports-and-rules.html" class="doc-nav-link">Reports & Rules</a>
+        <a href="limitations.html" class="doc-nav-link">Limitations & Future</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="doc-container">
+
+    <!-- Page Hero -->
+    <section class="page-hero">
+      <span class="page-hero-tag">Comprehensive UI Analysis Report</span>
+      <h1>Stock Management & Event Operations Suite</h1>
+      <p>
+        An enterprise-grade frontend analysis and system specification for the Event Operations Suite.
+        This documentation provides an evidence-based assessment of all implemented modules, state management models,
+        inventory calculation engines, business operational workflows, and frontend-to-backend integration boundaries.
+      </p>
+    </section>
+
+    <!-- Top KPI Ribbon -->
+    <section class="stats-grid">
+      <div class="stat-card tone-emerald">
+        <div class="stat-card-label">
+          <span>Discovered Modules</span>
+          <span class="badge badge-green">14 Total</span>
+        </div>
+        <div class="stat-card-value">10 Mounted / 4 Unmounted</div>
+        <div class="stat-card-sub">10 in active router; 4 authored standalone components</div>
+      </div>
+
+      <div class="stat-card tone-gold">
+        <div class="stat-card-label">
+          <span>State & Actions</span>
+          <span class="badge badge-amber">Context API</span>
+        </div>
+        <div class="stat-card-value">1,501 Lines</div>
+        <div class="stat-card-sub">Centralized state in <code>AppContext.tsx</code> with 40+ methods</div>
+      </div>
+
+      <div class="stat-card tone-blue">
+        <div class="stat-card-label">
+          <span>Mock Dataset</span>
+          <span class="badge badge-blue">137 KB Data</span>
+        </div>
+        <div class="stat-card-value">3,873 Lines</div>
+        <div class="stat-card-sub">Comprehensive catalog, individual serials, rentals, and audit logs</div>
+      </div>
+
+      <div class="stat-card tone-rose">
+        <div class="stat-card-label">
+          <span>Architecture Boundary</span>
+          <span class="badge badge-rose">Zero Backend</span>
+        </div>
+        <div class="stat-card-value">Pure In-Memory</div>
+        <div class="stat-card-sub">Client-side React 19 state without live persistence</div>
+      </div>
+    </section>
+
+    <!-- Executive Overview Card -->
+    <section class="content-card">
+      <div class="content-card-header">
+        <div>
+          <h2>System Identity & Business Purpose</h2>
+          <p>Commercial context, primary operational domain, and user scope</p>
+        </div>
+        <span class="badge badge-green">Verified Implementation</span>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem;">
+        <div>
+          <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--primary-deep); margin-bottom: 0.5rem;">
+            Operational Purpose
+          </h3>
+          <p style="font-size: 0.875rem; color: #475569; line-height: 1.6; margin-bottom: 1rem;">
+            The <strong>Stock Management System (Event Operations Suite)</strong> is a specialized enterprise resource management platform designed for the commercial event rental, staging, audiovisual, and equipment supply industry.
+          </p>
+          <p style="font-size: 0.875rem; color: #475569; line-height: 1.6;">
+            Unlike standard retail inventory software where stock is simply purchased and sold, this system handles the complete <strong>circular lifecycle of rental assets</strong>: allocating physical gear to reserved date windows, checking out items for customer events, managing field logistics, receiving returned gear, inspecting conditions, quarantining damaged equipment for repair, and releasing certified units back to rentable stock.
+          </p>
+        </div>
+
+        <div>
+          <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--primary-deep); margin-bottom: 0.5rem;">
+            Core Inventory Capabilities
+          </h3>
+          <ul style="font-size: 0.875rem; color: #475569; line-height: 1.6; padding-left: 1.25rem;">
+            <li><strong>3-Tier Inventory Hierarchy:</strong> Level 1 Category Browser &rarr; Level 2 Model Catalog &rarr; Level 3 Individually Tracked Unit Serial Numbers.</li>
+            <li><strong>Collision Detection Availability Engine:</strong> Mathematically validates whether requested equipment quantities are free across specified date ranges, preventing double-booking.</li>
+            <li><strong>Separated Trust Vault for Security Deposits:</strong> Isolates customer security deposits from earned operational revenue to ensure legal liability compliance.</li>
+            <li><strong>Post-Event Inspection & Return Check-In:</strong> Multi-line intake checklist routing items into available stock, maintenance holding, or missing write-offs.</li>
+            <li><strong>Certified Workshop Repair Lifecycle:</strong> Requires work orders to achieve passing final inspection before returning units to available inventory.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout callout-info" style="margin-top: 1.5rem;">
+        <div class="callout-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Enterprise Role-Based Access Control (RBAC) System
+        </div>
+        <p>
+          The system implements 6 distinct user roles: <code>admin</code> (full access & write-offs), <code>general_management</code> (CEO executive BI, approvals, dispute settlements), <code>stock_manager</code> (restricted operational access to catalog and warehouse; completely isolated from billing, sales, customers, suppliers, and reports), <code>accountant</code> (invoicing, receivables, deposit liability vault), <code>driver</code> (field delivery & signature capture), and <code>courier</code> (third-party manifests).
+        </p>
+      </div>
+    </section>
+
+    <!-- Discovered Modules Directory Preview -->
+    <section class="content-card">
+      <div class="content-card-header">
+        <div>
+          <h2>Categorized Module Landscape</h2>
+          <p>Discovered functional modules grouped by business operational domain</p>
+        </div>
+        <a href="modules.html" class="btn btn-secondary">Open Full Directory &rarr;</a>
+      </div>
+
+      <div class="table-container">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Business Category</th>
+              <th>Module Name</th>
+              <th>Status</th>
+              <th>Primary Component & Source File</th>
+              <th>Stock Interaction</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Executive & BI</strong></td>
+              <td><a href="module-details.html#module-dashboard" style="font-weight: 700; color: var(--primary-dark);">Dashboard & Executive BI</a></td>
+              <td><span class="badge badge-green">Implemented</span></td>
+              <td><code>src/components/dashboard/DashboardView.tsx</code></td>
+              <td>Rolls up real-time stock counts, asset valuations, and utilization index</td>
+            </tr>
+            <tr>
+              <td><strong>Inventory & Tracking</strong></td>
+              <td><a href="module-details.html#module-inventory" style="font-weight: 700; color: var(--primary-dark);">Material Registry & Equipment Catalog</a></td>
+              <td><span class="badge badge-green">Implemented</span></td>
+              <td><code>src/components/inventory/InventoryView.tsx</code></td>
+              <td>Maintains totalOwned, physicallyAvailable, reserved, and threshold alerts</td>
+            </tr>
+            <tr>
+              <td><strong>Inventory & Tracking</strong></td>
+              <td><a href="module-details.html#module-units" style="font-weight: 700; color: var(--primary-dark);">Individually Tracked Units (Serials)</a></td>
+              <td><span class="badge badge-green">Implemented</span></td>
+              <td><code>src/components/inventory/IndividualUnitsView.tsx</code></td>
+              <td>Manages serial numbers, barcodes, individual conditions, and unit locations</td>
+            </tr>
+            <tr>
+              <td><strong>Inventory & Tracking</strong></td>
+              <td><a href="module-details.html#module-model-overview" style="font-weight: 700; color: var(--primary-dark);">Model Group Overview & Financials</a></td>
+              <td><span class="badge badge-green">Implemented</span></td>
+              <td><code>src/components/inventory/ModelGroupOverviewModal.tsx</code></td>
+              <td>Calculates ROI, price history revisions, and client utilization summaries</td>
+            </tr>
+            <tr>
+              <td><strong>Rental Operations</strong></td>
+              <td><a href="module-details.html#module-rentals" style="font-weight: 700; color: var(--primary-dark);">Rental Reservations & Scheduling</a></td>
+              <td><span class="badge badge-green">Implemented</span></td>
+              <td><code>src/components/rentals/RentalsView.tsx</code></td>
+              <td>Executes availability collision check; moves stock from Available to Reserved</td>
+            </tr>
+            <tr>
+              <td><strong>Asset Care & Workshop</strong></td>
+              <td><a href="module-details.html#module-maintenance" style="font-weight: 700; color: var(--primary-dark);">Inspection, Damage & Workshop</a></td>
+              <td><span class="badge badge-green">Implemented</span></td>
+              <td><code>src/components/maintenance/MaintenanceView.tsx</code></td>
+              <td>Processes check-in checklists; quarantines damaged units to underRepair</td>
+            </tr>
+            <tr>
+              <td><strong>Commerce & Fulfillment</strong></td>
+              <td><a href="module-details.html#module-sales" style="font-weight: 700; color: var(--primary-dark);">Direct Sales & Order Fulfillment</a></td>
+              <td><span class="badge badge-green">Implemented</span></td>
+              <td><code>src/components/sales/SalesView.tsx</code></td>
+              <td>Permanently deducts stock upon fulfillment; calculates gross profit margins</td>
+            </tr>
+            <tr>
+              <td><strong>Finance & Settlements</strong></td>
+              <td><a href="module-details.html#module-billing" style="font-weight: 700; color: var(--primary-dark);">Billing, Invoices & Deposit Vault</a></td>
+              <td><span class="badge badge-green">Implemented</span></td>
+              <td><code>src/components/billing/BillingView.tsx</code></td>
+              <td>Tracks receivables, partial payments, verbal terms, and deposit liability trust</td>
+            </tr>
+            <tr>
+              <td><strong>Stakeholders & CRM</strong></td>
+              <td><a href="module-details.html#module-customers" style="font-weight: 700; color: var(--primary-dark);">Customer Directory & 360° Profile</a></td>
+              <td><span class="badge badge-green">Implemented</span></td>
+              <td><code>src/components/customers/CustomersView.tsx</code></td>
+              <td>Tracks customer rental history, active deposits held, and open damage claims</td>
+            </tr>
+            <tr>
+              <td><strong>Stakeholders & CRM</strong></td>
+              <td><a href="module-details.html#module-suppliers" style="font-weight: 700; color: var(--primary-dark);">Supplier & Vendor Procurement</a></td>
+              <td><span class="badge badge-green">Implemented</span></td>
+              <td><code>src/components/customers/SuppliersView.tsx</code></td>
+              <td>Maintains wholesale vendors, supplied categories, and warranty terms</td>
+            </tr>
+            <tr>
+              <td><strong>Executive & BI</strong></td>
+              <td><a href="module-details.html#module-reports" style="font-weight: 700; color: var(--primary-dark);">Executive Reports & Audited Analytics</a></td>
+              <td><span class="badge badge-green">Implemented</span></td>
+              <td><code>src/components/dashboard/ReportsView.tsx</code></td>
+              <td>Audited P&L statements, asset depreciation, and maintenance loss reports</td>
+            </tr>
+            <tr>
+              <td><strong>Access & Governance</strong></td>
+              <td><a href="module-details.html#module-users" style="font-weight: 700; color: var(--primary-dark);">User Accounts, Roles & Permissions</a></td>
+              <td><span class="badge badge-green">Implemented</span></td>
+              <td><code>src/components/admin/UsersRolesView.tsx</code></td>
+              <td>Configures 6 RBAC roles, user creation, persona assumption, and security rules</td>
+            </tr>
+            <tr style="background-color: #fefce8;">
+              <td><strong>Field Operations</strong></td>
+              <td><a href="module-details.html#module-logistics" style="font-weight: 700; color: #854d0e;">Logistics, Dispatch & Proof of Delivery</a></td>
+              <td><span class="badge badge-amber">Authored / Unmounted</span></td>
+              <td><code>src/components/logistics/LogisticsView.tsx</code></td>
+              <td>Driver dispatch console, electronic POD, signature capture, and delivery tasks</td>
+            </tr>
+            <tr style="background-color: #fefce8;">
+              <td><strong>System Administration</strong></td>
+              <td><a href="module-details.html#module-settings" style="font-weight: 700; color: #854d0e;">System Configuration & Settings</a></td>
+              <td><span class="badge badge-amber">Authored / Unmounted</span></td>
+              <td><code>src/components/admin/SettingsView.tsx</code></td>
+              <td>Branch management, grace periods, tax rates, and deposit retention rules</td>
+            </tr>
+            <tr style="background-color: #fefce8;">
+              <td><strong>Security & Compliance</strong></td>
+              <td><a href="module-details.html#module-audit" style="font-weight: 700; color: #854d0e;">Security Audit Trail & Compliance</a></td>
+              <td><span class="badge badge-amber">Authored / Unmounted</span></td>
+              <td><code>src/components/admin/AuditLogView.tsx</code></td>
+              <td>Audit log viewer for immutable history; logging engine actively runs in background</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Visual Architecture & Information Flow -->
+    <section class="content-card">
+      <div class="content-card-header">
+        <div>
+          <h2>High-Level System Architecture & State Topology</h2>
+          <p>Relationship between central AppContext state, views, models, and domain entities</p>
+        </div>
+        <a href="architecture.html" class="btn btn-secondary">Architecture Deep Dive &rarr;</a>
+      </div>
+
+      <div class="diagram-wrapper">
+        <svg viewBox="0 0 1000 480" width="100%" height="auto" style="max-width: 960px; font-family: var(--font-sans);">
+          <defs>
+            <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#123d32" />
+              <stop offset="100%" stop-color="#0a261f" />
+            </linearGradient>
+            <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fbbf24" />
+              <stop offset="100%" stop-color="#d97706" />
+            </linearGradient>
+            <filter id="cardShadow" x="-10%" y="-10%" width="120%" height="120%">
+              <feDropShadow dx="0" dy="4" stdDeviation="4" flood-opacity="0.08" />
+            </filter>
+          </defs>
+
+          <!-- Central Context Container -->
+          <rect x="260" y="20" width="480" height="150" rx="16" fill="url(#bgGrad)" filter="url(#cardShadow)" />
+          <text x="500" y="55" fill="#f59e0b" font-size="14" font-weight="800" text-anchor="middle" letter-spacing="1">CENTRALIZED REACT CONTEXT (AppContext.tsx)</text>
+          <text x="500" y="80" fill="#ffffff" font-size="16" font-weight="700" text-anchor="middle">Single Source of Truth (1,501 LoC)</text>
+          <text x="500" y="105" fill="#a7f3d0" font-size="12" text-anchor="middle">materials[] · rentals[] · invoices[] · deposits[] · workOrders[] · damageReports[]</text>
+          <text x="500" y="130" fill="#cbd5e1" font-size="11" text-anchor="middle">40+ State Reducers, Availability Collision Engine &amp; Background Audit Logger</text>
+
+          <!-- Left Modules: Ingestion & Inventory -->
+          <rect x="30" y="240" width="220" height="100" rx="12" fill="#ffffff" stroke="#123d32" stroke-width="2" filter="url(#cardShadow)" />
+          <text x="140" y="270" fill="#123d32" font-size="13" font-weight="800" text-anchor="middle">Material Registry</text>
+          <text x="140" y="292" fill="#64748b" font-size="11" text-anchor="middle">InventoryView.tsx</text>
+          <text x="140" y="315" fill="#047857" font-size="10" font-weight="700" text-anchor="middle">Available / Reserved / Serials</text>
+
+          <!-- Center-Left: Rentals & Availability -->
+          <rect x="280" y="240" width="210" height="100" rx="12" fill="#ffffff" stroke="#123d32" stroke-width="2" filter="url(#cardShadow)" />
+          <text x="385" y="270" fill="#123d32" font-size="13" font-weight="800" text-anchor="middle">Rentals &amp; Calendar</text>
+          <text x="385" y="292" fill="#64748b" font-size="11" text-anchor="middle">RentalsView.tsx</text>
+          <text x="385" y="315" fill="#b45309" font-size="10" font-weight="700" text-anchor="middle">Date Overlap Collision Check</text>
+
+          <!-- Center-Right: Maintenance & Workshop -->
+          <rect x="520" y="240" width="210" height="100" rx="12" fill="#ffffff" stroke="#123d32" stroke-width="2" filter="url(#cardShadow)" />
+          <text x="625" y="270" fill="#123d32" font-size="13" font-weight="800" text-anchor="middle">Return Check-In / Care</text>
+          <text x="625" y="292" fill="#64748b" font-size="11" text-anchor="middle">MaintenanceView.tsx</text>
+          <text x="625" y="315" fill="#be123c" font-size="10" font-weight="700" text-anchor="middle">Inspection &rarr; Under Repair</text>
+
+          <!-- Right: Billing & Vault -->
+          <rect x="760" y="240" width="210" height="100" rx="12" fill="#ffffff" stroke="#123d32" stroke-width="2" filter="url(#cardShadow)" />
+          <text x="865" y="270" fill="#123d32" font-size="13" font-weight="800" text-anchor="middle">Billing &amp; Deposit Vault</text>
+          <text x="865" y="292" fill="#64748b" font-size="11" text-anchor="middle">BillingView.tsx</text>
+          <text x="865" y="315" fill="#6b21a8" font-size="10" font-weight="700" text-anchor="middle">Receivables &amp; Liability Trust</text>
+
+          <!-- Bottom: Executive Dashboard & Reports -->
+          <rect x="260" y="390" width="480" height="70" rx="12" fill="#f0fdf4" stroke="#a7f3d0" stroke-width="1.5" />
+          <text x="500" y="418" fill="#065f46" font-size="13" font-weight="800" text-anchor="middle">Executive Rollup: DashboardView.tsx &amp; ReportsView.tsx</text>
+          <text x="500" y="440" fill="#047857" font-size="11" text-anchor="middle">Aggregates Total Asset Valuation ($890K), P&amp;L by Category, and 68.4% Utilization</text>
+
+          <!-- Connecting Arrows -->
+          <line x1="380" y1="170" x2="140" y2="240" stroke="#123d32" stroke-width="2" stroke-dasharray="4,4" />
+          <line x1="440" y1="170" x2="385" y2="240" stroke="#123d32" stroke-width="2" />
+          <line x1="560" y1="170" x2="625" y2="240" stroke="#123d32" stroke-width="2" />
+          <line x1="620" y1="170" x2="865" y2="240" stroke="#123d32" stroke-width="2" stroke-dasharray="4,4" />
+
+          <line x1="385" y1="340" x2="450" y2="390" stroke="#047857" stroke-width="1.5" />
+          <line x1="625" y1="340" x2="550" y2="390" stroke="#047857" stroke-width="1.5" />
+        </svg>
+        <span class="diagram-caption">Figure 1.1: Frontend Data Flow &amp; Entity State Topology</span>
+      </div>
+    </section>
+
+    <!-- Key Workflows Explorer Preview -->
+    <section class="content-card">
+      <div class="content-card-header">
+        <div>
+          <h2>Core Stock Management Workflows</h2>
+          <p>Key operational lifecycles represented by the user interface</p>
+        </div>
+        <a href="workflows.html" class="btn btn-secondary">Explore All Workflows &rarr;</a>
+      </div>
+
+      <div class="workflow-step-list">
+        <div class="workflow-step">
+          <div class="workflow-step-number">1</div>
+          <div class="workflow-step-content">
+            <div class="workflow-step-title">
+              <span>Rental Booking &amp; Collision Detection Engine</span>
+              <span class="badge badge-green">Fully Verified</span>
+            </div>
+            <div class="workflow-step-body">
+              User selects customer, dates, and equipment lines. The system executes real-time collision detection via <code>checkMaterialAvailability</code>, calculating serviceable base stock minus peak overlapping reservations. If confirmed, stock moves immediately from <code>physicallyAvailable</code> to <code>reserved</code>, an invoice is generated, and security deposit liability is recorded.
+            </div>
+            <div class="workflow-step-details">
+              <div class="workflow-step-detail-item">
+                <strong>Input Form</strong>
+                <span>RentalReservationModal.tsx</span>
+              </div>
+              <div class="workflow-step-detail-item">
+                <strong>Algorithm</strong>
+                <span>(StartA &le; EndB) &amp;&amp; (EndA &ge; StartB)</span>
+              </div>
+              <div class="workflow-step-detail-item">
+                <strong>State Result</strong>
+                <span>reserved &uarr;, physicallyAvailable &darr;</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="workflow-step">
+          <div class="workflow-step-number">2</div>
+          <div class="workflow-step-content">
+            <div class="workflow-step-title">
+              <span>Equipment Dispatch &amp; Active Field Hand-off</span>
+              <span class="badge badge-green">Fully Verified</span>
+            </div>
+            <div class="workflow-step-body">
+              When equipment leaves the warehouse, staff clicks "Dispatch" in RentalsView. The status updates to <code>Active</code>, and the state reducer transitions inventory from <code>reserved</code> to <code>rentedOut</code>. Optional delivery tasks in LogisticsView transition to <code>In Transit</code>.
+            </div>
+            <div class="workflow-step-details">
+              <div class="workflow-step-detail-item">
+                <strong>Trigger Action</strong>
+                <span>updateRentalStatus(id, "Active")</span>
+              </div>
+              <div class="workflow-step-detail-item">
+                <strong>State Result</strong>
+                <span>reserved &darr;, rentedOut &uarr;</span>
+              </div>
+              <div class="workflow-step-detail-item">
+                <strong>Audit Record</strong>
+                <span>UPDATE_RENTAL_STATUS</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="workflow-step">
+          <div class="workflow-step-number">3</div>
+          <div class="workflow-step-content">
+            <div class="workflow-step-title">
+              <span>Return Check-In, Inspection &amp; Operational Segregation</span>
+              <span class="badge badge-green">Fully Verified</span>
+            </div>
+            <div class="workflow-step-body">
+              Returned equipment arrives at the intake dock. The inspector itemizes returned, damaged, and missing quantities in <code>ReturnCheckInModal</code>. Safe items increment <code>physicallyAvailable</code>, damaged items increment <code>underRepair</code>, and missing items are permanently written off to <code>retiredQuantity</code>.
+            </div>
+            <div class="workflow-step-details">
+              <div class="workflow-step-detail-item">
+                <strong>Trigger Action</strong>
+                <span>processReturnCheckIn(...)</span>
+              </div>
+              <div class="workflow-step-detail-item">
+                <strong>Damaged Routing</strong>
+                <span>underRepair &uarr;, DamageReport filed</span>
+              </div>
+              <div class="workflow-step-detail-item">
+                <strong>Missing Routing</strong>
+                <span>retiredQuantity &uarr;, Write-off logged</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="workflow-step">
+          <div class="workflow-step-number">4</div>
+          <div class="workflow-step-content">
+            <div class="workflow-step-title">
+              <span>Workshop Certification &amp; Release to Stock</span>
+              <span class="badge badge-green">Fully Verified</span>
+            </div>
+            <div class="workflow-step-body">
+              Technicians service damaged equipment under a <code>RepairWorkOrder</code>. Crucially, the system enforces a strict quality gate: gear cannot be released back to available inventory unless status is <code>Completed</code> AND <code>finalInspectionPassed</code> is explicitly confirmed.
+            </div>
+            <div class="workflow-step-details">
+              <div class="workflow-step-detail-item">
+                <strong>Quality Gate</strong>
+                <span>status === 'Completed' &amp;&amp; inspectionPassed</span>
+              </div>
+              <div class="workflow-step-detail-item">
+                <strong>State Result</strong>
+                <span>underRepair &darr;, physicallyAvailable &uarr;</span>
+              </div>
+              <div class="workflow-step-detail-item">
+                <strong>Condition Updated</strong>
+                <span>postRepairCondition &rarr; Good/Excellent</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Navigation Matrix -->
+    <section class="content-card">
+      <div class="content-card-header">
+        <div>
+          <h2>Documentation Navigation Index</h2>
+          <p>Access specialized technical and analytical chapters</p>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem;">
+        <a href="modules.html" style="text-decoration: none; color: inherit;">
+          <div class="stat-card" style="height: 100%;">
+            <div class="stat-card-label">Chapter 1</div>
+            <div style="font-weight: 800; font-size: 1.1rem; color: var(--primary-deep); margin: 0.25rem 0;">Module Directory</div>
+            <p style="font-size: 0.8125rem; color: #64748b;">Complete inventory of all 14 modules, source file mappings, implementation statuses, and dependencies.</p>
+          </div>
+        </a>
+
+        <a href="module-details.html" style="text-decoration: none; color: inherit;">
+          <div class="stat-card" style="height: 100%;">
+            <div class="stat-card-label">Chapter 2</div>
+            <div style="font-weight: 800; font-size: 1.1rem; color: var(--primary-deep); margin: 0.25rem 0;">Module Details</div>
+            <p style="font-size: 0.8125rem; color: #64748b;">Exhaustive functional analysis of UI controls, user workflows, state triggers, validation rules, and stock logic.</p>
+          </div>
+        </a>
+
+        <a href="workflows.html" style="text-decoration: none; color: inherit;">
+          <div class="stat-card" style="height: 100%;">
+            <div class="stat-card-label">Chapter 3</div>
+            <div style="font-weight: 800; font-size: 1.1rem; color: var(--primary-deep); margin: 0.25rem 0;">Workflows &amp; Lifecycles</div>
+            <p style="font-size: 0.8125rem; color: #64748b;">Step-by-step visual flows for bookings, dispatch, return check-in, repair certification, and sales write-offs.</p>
+          </div>
+        </a>
+
+        <a href="architecture.html" style="text-decoration: none; color: inherit;">
+          <div class="stat-card" style="height: 100%;">
+            <div class="stat-card-label">Chapter 4</div>
+            <div style="font-weight: 800; font-size: 1.1rem; color: var(--primary-deep); margin: 0.25rem 0;">Frontend Architecture</div>
+            <p style="font-size: 0.8125rem; color: #64748b;">Component hierarchy, Context API topology, unmounted modules analysis, and role permission matrices.</p>
+          </div>
+        </a>
+
+        <a href="data-analysis.html" style="text-decoration: none; color: inherit;">
+          <div class="stat-card" style="height: 100%;">
+            <div class="stat-card-label">Chapter 5</div>
+            <div style="font-weight: 800; font-size: 1.1rem; color: var(--primary-deep); margin: 0.25rem 0;">Data &amp; Calculations</div>
+            <p style="font-size: 0.8125rem; color: #64748b;">Mock data entity structures, collision detection formulas, gross profit math, and deposit liability handling.</p>
+          </div>
+        </a>
+
+        <a href="reports-and-rules.html" style="text-decoration: none; color: inherit;">
+          <div class="stat-card" style="height: 100%;">
+            <div class="stat-card-label">Chapter 6</div>
+            <div style="font-weight: 800; font-size: 1.1rem; color: var(--primary-deep); margin: 0.25rem 0;">Reports &amp; Business Rules</div>
+            <p style="font-size: 0.8125rem; color: #64748b;">Inventory metrics formulas, safety stock thresholds, deposit isolation, and executive reporting behavior.</p>
+          </div>
+        </a>
+
+        <a href="limitations.html" style="text-decoration: none; color: inherit;">
+          <div class="stat-card" style="height: 100%;">
+            <div class="stat-card-label">Chapter 7</div>
+            <div style="font-weight: 800; font-size: 1.1rem; color: var(--primary-deep); margin: 0.25rem 0;">Limitations &amp; Future Backend</div>
+            <p style="font-size: 0.8125rem; color: #64748b;">Memory volatility boundaries, simulated features, unmounted modules, and backend API integration blueprint.</p>
+          </div>
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Document Footer -->
+  <footer class="doc-footer">
+    <div class="doc-footer-inner">
+      <div>
+        <strong style="color: #ffffff; display: block; font-size: 1rem;">Stock Management System UI Specification</strong>
+        <span>Senior Business Analyst &amp; Software Architect Technical Report · Event Operations Suite</span>
+      </div>
+      <div>
+        <span style="font-family: var(--font-mono); font-size: 0.75rem; color: #94a3b8;">Frontend Stack: React 19 · Vite 8 · Tailwind v4 · TypeScript 5.7</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

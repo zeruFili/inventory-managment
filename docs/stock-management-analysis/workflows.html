@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stock Management Workflows — UI Workflow Analysis</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .flow-nav-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 2rem;
+    }
+    .flow-nav-pill {
+      font-size: 0.8125rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      padding: 0.5rem 0.9rem;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .flow-nav-pill:hover {
+      background: var(--primary-dark);
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation Header -->
+  <header class="doc-header">
+    <div class="doc-header-content">
+      <a href="index.html" class="doc-brand">
+        <span class="doc-brand-badge">Doqa Suite</span>
+        <div>
+          <span class="doc-brand-title">Stock Management System</span>
+          <span class="doc-brand-subtitle">Frontend Architecture & UI Analysis</span>
+        </div>
+      </a>
+      <nav class="doc-nav">
+        <a href="index.html" class="doc-nav-link">Overview</a>
+        <a href="modules.html" class="doc-nav-link">Module Directory</a>
+        <a href="module-details.html" class="doc-nav-link">Module Details</a>
+        <a href="workflows.html" class="doc-nav-link active">Workflows</a>
+        <a href="architecture.html" class="doc-nav-link">Architecture</a>
+        <a href="data-analysis.html" class="doc-nav-link">Data & Logic</a>
+        <a href="reports-and-rules.html" class="doc-nav-link">Reports & Rules</a>
+        <a href="limitations.html" class="doc-nav-link">Limitations & Future</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="doc-container">
+
+    <!-- Page Hero -->
+    <section class="page-hero">
+      <span class="page-hero-tag">Chapter 3 · Operational Lifecycles</span>
+      <h1>Stock Management Business Workflows</h1>
+      <p>
+        Step-by-step reconstruction of the 8 primary business workflows represented in the UI.
+        Each workflow documents user interactions, underlying data model state changes, validation boundaries,
+        and real vs. simulated operations.
+      </p>
+    </section>
+
+    <!-- Workflow Jump Pills -->
+    <div class="flow-nav-pills">
+      <a href="#flow-1" class="flow-nav-pill">1. Equipment Registration</a>
+      <a href="#flow-2" class="flow-nav-pill">2. Rental Booking &amp; Collision Engine</a>
+      <a href="#flow-3" class="flow-nav-pill">3. Equipment Dispatch</a>
+      <a href="#flow-4" class="flow-nav-pill">4. Return Check-In &amp; Intake</a>
+      <a href="#flow-5" class="flow-nav-pill">5. Damage, Dispute &amp; Workshop Repair</a>
+      <a href="#flow-6" class="flow-nav-pill">6. Overdue &amp; Rental Extension</a>
+      <a href="#flow-7" class="flow-nav-pill">7. Direct Sales &amp; Stock Out</a>
+      <a href="#flow-8" class="flow-nav-pill">8. Billing &amp; Deposit Liability Vault</a>
+    </div>
+
+    <!-- =========================================================================
+         WORKFLOW 1: EQUIPMENT REGISTRATION
+         ========================================================================= -->
+    <section id="flow-1" class="content-card">
+      <div class="content-card-header">
+        <div>
+          <span class="badge badge-green" style="margin-bottom: 0.35rem;">Workflow 1 · Stock Inflow</span>
+          <h2>Equipment Registration &amp; Fleet Ingestion Workflow</h2>
+          <p>Initial acquisition, barcode assignment, storage bay allocation, and catalog indexing</p>
+        </div>
+        <span class="badge badge-green">Implemented</span>
+      </div>
+
+      <div class="diagram-wrapper">
+        <svg viewBox="0 0 900 120" width="100%" height="auto" style="max-width: 850px; font-family: var(--font-sans);">
+          <rect x="10" y="25" width="180" height="70" rx="10" fill="#f0fdf4" stroke="#123d32" stroke-width="2" />
+          <text x="100" y="55" fill="#123d32" font-size="12" font-weight="800" text-anchor="middle">1. Launch Modal</text>
+          <text x="100" y="75" fill="#64748b" font-size="10" text-anchor="middle">InventoryView "Add Material"</text>
+
+          <line x1="190" y1="60" x2="230" y2="60" stroke="#123d32" stroke-width="2" marker-end="url(#arrow)" />
+
+          <rect x="230" y="25" width="200" height="70" rx="10" fill="#ffffff" stroke="#123d32" stroke-width="2" />
+          <text x="330" y="52" fill="#123d32" font-size="12" font-weight="800" text-anchor="middle">2. Fill Fleet Data</text>
+          <text x="330" y="72" fill="#64748b" font-size="10" text-anchor="middle">SKU, Brand, Category, Bay,</text>
+          <text x="330" y="86" fill="#64748b" font-size="10" text-anchor="middle">Rates, Thresholds, Serials</text>
+
+          <line x1="430" y1="60" x2="470" y2="60" stroke="#123d32" stroke-width="2" />
+
+          <rect x="470" y="25" width="200" height="70" rx="10" fill="#ffffff" stroke="#123d32" stroke-width="2" />
+          <text x="570" y="52" fill="#123d32" font-size="12" font-weight="800" text-anchor="middle">3. Submit &amp; Validate</text>
+          <text x="570" y="72" fill="#64748b" font-size="10" text-anchor="middle">addMaterial() in AppContext</text>
+          <text x="570" y="86" fill="#047857" font-size="10" font-weight="700" text-anchor="middle">Creates MAT-2025-XX</text>
+
+          <line x1="670" y1="60" x2="710" y2="60" stroke="#123d32" stroke-width="2" />
+
+          <rect x="710" y="25" width="180" height="70" rx="10" fill="#123d32" />
+          <text x="800" y="55" fill="#f59e0b" font-size="12" font-weight="800" text-anchor="middle">4. Catalog Active</text>
+          <text x="800" y="75" fill="#ffffff" font-size="10" text-anchor="middle">Available &uarr;, Audit Log &uarr;</text>
+        </svg>
+      </div>
+
+      <div class="workflow-step-list">
+        <div class="workflow-step">
+          <div class="workflow-step-number">1</div>
+          <div class="workflow-step-content">
+            <div class="workflow-step-title"><span>User Action: Initiate Registration</span></div>
+            <div class="workflow-step-body">Authorized inventory staff or admins click "Add Material" in <code>InventoryView</code> or top-level Quick Modals.</div>
+          </div>
+        </div>
+        <div class="workflow-step">
+          <div class="workflow-step-number">2</div>
+          <div class="workflow-step-content">
+            <div class="workflow-step-title"><span>Form Data Input: Specifications &amp; Pricing</span></div>
+            <div class="workflow-step-body">User provides SKU code, item name, event category, brand/model, unit of measure, warehouse branch, rack location, purchase cost, daily/weekly rental rates, replacement valuation, and minimum safety threshold.</div>
+          </div>
+        </div>
+        <div class="workflow-step">
+          <div class="workflow-step-number">3</div>
+          <div class="workflow-step-content">
+            <div class="workflow-step-title"><span>State Mutation: Ingestion Reducer</span></div>
+            <div class="workflow-step-body">
+              <code>addMaterial()</code> assigns a unique <code>MAT-2025-XX</code> identifier, sets timestamps, prepends to <code>materials[]</code>, and dispatches an immutable audit entry <code>CREATE_MATERIAL</code>.
+            </div>
+            <div class="workflow-step-details">
+              <div class="workflow-step-detail-item"><strong>State Effect</strong><span>totalOwned += Qty, physicallyAvailable += Qty</span></div>
+              <div class="workflow-step-detail-item"><strong>Audit Module</strong><span>Inventory</span></div>
+              <div class="workflow-step-detail-item"><strong>Missing Step</strong><span>Hardware barcode printer driver / direct USB scanner hook</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         WORKFLOW 2: RENTAL RESERVATION & COLLISION ENGINE
+         ========================================================================= -->
+    <section id="flow-2" class="content-card">
+      <div class="content-card-header">
+        <div>
+          <span class="badge badge-green" style="margin-bottom: 0.35rem;">Workflow 2 · Allocation &amp; Booking</span>
+          <h2>Rental Reservation &amp; Collision Detection Workflow</h2>
+          <p>Multi-line equipment booking with real-time mathematical double-booking prevention</p>
+        </div>
+        <span class="badge badge-green">Implemented</span>
+      </div>
+
+      <div class="diagram-wrapper">
+        <svg viewBox="0 0 920 130" width="100%" height="auto" style="max-width: 880px; font-family: var(--font-sans);">
+          <rect x="10" y="25" width="190" height="75" rx="10" fill="#ffffff" stroke="#123d32" stroke-width="2" />
+          <text x="105" y="52" fill="#123d32" font-size="12" font-weight="800" text-anchor="middle">1. Rental Parameters</text>
+          <text x="105" y="70" fill="#64748b" font-size="10" text-anchor="middle">Select Customer, Start/Return</text>
+          <text x="105" y="85" fill="#64748b" font-size="10" text-anchor="middle">Date-Time, Add Line Items</text>
+
+          <line x1="200" y1="62" x2="240" y2="62" stroke="#123d32" stroke-width="2" />
+
+          <rect x="240" y="25" width="220" height="75" rx="10" fill="#f0fdf4" stroke="#059669" stroke-width="2" />
+          <text x="350" y="52" fill="#065f46" font-size="12" font-weight="800" text-anchor="middle">2. Collision Math Engine</text>
+          <text x="350" y="70" fill="#047857" font-size="10" font-weight="700" text-anchor="middle">checkMaterialAvailability()</text>
+          <text x="350" y="85" fill="#475569" font-size="10" text-anchor="middle">Serviceable Base - Peak Booked</text>
+
+          <line x1="460" y1="62" x2="500" y2="62" stroke="#123d32" stroke-width="2" />
+
+          <rect x="500" y="25" width="200" height="75" rx="10" fill="#ffffff" stroke="#123d32" stroke-width="2" />
+          <text x="600" y="52" fill="#123d32" font-size="12" font-weight="800" text-anchor="middle">3. Automated Cascades</text>
+          <text x="600" y="70" fill="#64748b" font-size="10" text-anchor="middle">&bull; Stock: Available &rarr; Reserved</text>
+          <text x="600" y="85" fill="#64748b" font-size="10" text-anchor="middle">&bull; Invoice: INV-2025-XXXX created</text>
+
+          <line x1="700" y1="62" x2="740" y2="62" stroke="#123d32" stroke-width="2" />
+
+          <rect x="740" y="25" width="170" height="75" rx="10" fill="#123d32" />
+          <text x="825" y="52" fill="#f59e0b" font-size="12" font-weight="800" text-anchor="middle">4. Vault &amp; Dispatch</text>
+          <text x="825" y="70" fill="#ffffff" font-size="10" text-anchor="middle">Deposit in Trust Vault</text>
+          <text x="825" y="85" fill="#a7f3d0" font-size="10" text-anchor="middle">Driver Task Scheduled</text>
+        </svg>
+      </div>
+
+      <div class="workflow-step-list">
+        <div class="workflow-step">
+          <div class="workflow-step-number">1</div>
+          <div class="workflow-step-content">
+            <div class="workflow-step-title"><span>User Action: Configure Reservation</span></div>
+            <div class="workflow-step-body">User opens <code>RentalReservationModal</code>, selects customer, picks rental start and expected return dates, delivery mode (Delivery &amp; Collection vs Customer Pickup), and adds equipment lines.</div>
+          </div>
+        </div>
+        <div class="workflow-step">
+          <div class="workflow-step-number">2</div>
+          <div class="workflow-step-content">
+            <div class="workflow-step-title"><span>Engine Check: Real-Time Collision Evaluation</span></div>
+            <div class="workflow-step-body">
+              Before allowing confirmation, the UI executes <code>checkMaterialAvailability</code> for each line. If overlapping active/confirmed bookings exceed serviceable inventory, confirmation is blocked with an error toast: <em>"Cannot reserve [X] units. Only [Y] available for these dates!"</em>
+            </div>
+            <div class="workflow-step-details">
+              <div class="workflow-step-detail-item"><strong>Collision Formula</strong><span>(reqStart &le; rEnd) &amp;&amp; (reqEnd &ge; rStart)</span></div>
+              <div class="workflow-step-detail-item"><strong>Serviceable Stock</strong><span>totalOwned - underRepair - awaitingInspection - retired</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="workflow-step">
+          <div class="workflow-step-number">3</div>
+          <div class="workflow-step-content">
+            <div class="workflow-step-title"><span>Cascading Automated Side-Effects</span></div>
+            <div class="workflow-step-body">
+              Upon successful booking, the state controller automatically executes 4 synchronous actions:
+              <br>1. Increments <code>m.reserved</code> and decrements <code>m.physicallyAvailable</code>.
+              <br>2. Creates linked <code>Invoice</code> with VAT 8.5% and delivery fees.
+              <br>3. Creates a <code>SecurityDepositRecord</code> in the trust vault.
+              <br>4. Schedules a <code>DeliveryTask</code> for the assigned driver.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         WORKFLOW 3: EQUIPMENT DISPATCH
+         ========================================================================= -->
+    <section id="flow-3" class="content-card">
+      <div class="content-card-header">
+        <div>
+          <span class="badge badge-green" style="margin-bottom: 0.35rem;">Workflow 3 · Stock Outflow</span>
+          <h2>Equipment Dispatch &amp; Active Field Hand-Off Workflow</h2>
+          <p>Moving gear from warehouse holding to client custody</p>
+        </div>
+        <span class="badge badge-green">Implemented</span>
+      </div>
+
+      <div class="workflow-step-list">
+        <div class="workflow-step">
+          <div class="workflow-step-number">1</div>
+          <div class="workflow-step-content">
+            <div class="workflow-step-title"><span>User Action: Dispatch in Rentals Table</span></div>
+            <div class="workflow-step-body">On the reservation start date, warehouse staff stages the gear and clicks the green "Dispatch" button on the reservation row in <code>RentalsView</code>.</div>
+          </div>
+        </div>
+        <div class="workflow-step">
+          <div class="workflow-step-number">2</div>
+          <div class="workflow-step-content">
+            <div class="workflow-step-title"><span>State Reducer: Stock Status Transition</span></div>
+            <div class="workflow-step-body">
+              <code>updateRentalStatus(rentalId, "Active")</code> transitions reservation status from <code>Confirmed</code> to <code>Active</code>. In inventory, stock transitions from <code>reserved</code> into <code>rentedOut</code>.
+            </div>
+            <div class="workflow-step-details">
+              <div class="workflow-step-detail-item"><strong>Inventory Mutation</strong><span>reserved -= qty; rentedOut += qty;</span></div>
+              <div class="workflow-step-detail-item"><strong>Available Stock</strong><span>Remains unchanged (was deducted at booking)</span></div>
+              <div class="workflow-step-detail-item"><strong>Audit Entry</strong><span>UPDATE_RENTAL_STATUS ("Confirmed" &rarr; "Active")</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         WORKFLOW 4: RETURN CHECK-IN & INTAKE DOCK
+         ========================================================================= -->
+    <section id="flow-4" class="content-card">
+      <div class="content-card-header">
+        <div>
+          <span class="badge badge-green" style="margin-bottom: 0.35rem;">Workflow 4 · Stock Inflow &amp; QA</span>
+          <h2>Return Check-In, Inspection &amp; Intake Dock Workflow</h2>
+          <p>Multi-line item inspection, segregation of clean units, damage holding, and missing write-offs</p>
+        </div>
+        <span class="badge badge-green">Implemented</span>
+      </div>
+
+      <div class="diagram-wrapper">
+        <svg viewBox="0 0 900 140" width="100%" height="auto" style="max-width: 860px; font-family: var(--font-sans);">
+          <rect x="10" y="30" width="200" height="75" rx="10" fill="#ffffff" stroke="#123d32" stroke-width="2" />
+          <text x="110" y="58" fill="#123d32" font-size="12" font-weight="800" text-anchor="middle">1. Intake Check-in</text>
+          <text x="110" y="78" fill="#64748b" font-size="10" text-anchor="middle">ReturnCheckInModal.tsx</text>
+
+          <line x1="210" y1="67" x2="260" y2="67" stroke="#123d32" stroke-width="2" />
+
+          <rect x="260" y="10" width="200" height="45" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="1.5" />
+          <text x="360" y="32" fill="#065f46" font-size="11" font-weight="800" text-anchor="middle">A. Safe Units Returned</text>
+          <text x="360" y="46" fill="#047857" font-size="9" text-anchor="middle">physicallyAvailable &uarr; (Restocked)</text>
+
+          <rect x="260" y="60" width="200" height="45" rx="8" fill="#fff1f2" stroke="#f43f5e" stroke-width="1.5" />
+          <text x="360" y="82" fill="#9f1239" font-size="11" font-weight="800" text-anchor="middle">B. Damaged Units</text>
+          <text x="360" y="96" fill="#be123c" font-size="9" text-anchor="middle">underRepair &uarr; (Quarantined)</text>
+
+          <rect x="260" y="110" width="200" height="25" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1" />
+          <text x="360" y="127" fill="#475569" font-size="10" font-weight="700" text-anchor="middle">C. Missing: retiredQuantity &uarr;</text>
+
+          <line x1="460" y1="32" x2="520" y2="67" stroke="#123d32" stroke-width="1.5" />
+          <line x1="460" y1="82" x2="520" y2="67" stroke="#123d32" stroke-width="1.5" />
+
+          <rect x="520" y="30" width="370" height="75" rx="10" fill="#123d32" />
+          <text x="705" y="58" fill="#f59e0b" font-size="13" font-weight="800" text-anchor="middle">Result: Circular Closed Loop</text>
+          <text x="705" y="78" fill="#ffffff" font-size="11" text-anchor="middle">rentedOut is decremented to zero. Contract marked "Returned".</text>
+          <text x="705" y="94" fill="#a7f3d0" font-size="10" text-anchor="middle">Damage Reports &amp; Security Deposit Claims Triggered.</text>
+        </svg>
+      </div>
+
+      <div class="workflow-step-list">
+        <div class="workflow-step">
+          <div class="workflow-step-number">1</div>
+          <div class="workflow-step-content">
+            <div class="workflow-step-title"><span>User Action: Itemized Return Intake</span></div>
+            <div class="workflow-step-body">In <code>MaintenanceView</code> under the "Returns Intake Dock" tab, the inspector selects the arriving rental contract and inputs the checklist quantities: returned, damaged, and missing.</div>
+          </div>
+        </div>
+        <div class="workflow-step">
+          <div class="workflow-step-number">2</div>
+          <div class="workflow-step-content">
+            <div class="workflow-step-title"><span>Inventory Operational Segregation</span></div>
+            <div class="workflow-step-body">
+              The engine segregates the items:
+              <br>&bull; <code>safeReturned = returnedQty - damagedQty</code> &rarr; immediately adds to <code>physicallyAvailable</code>.
+              <br>&bull; <code>damagedQty</code> &rarr; adds to <code>underRepair</code>, quarantining gear from booking.
+              <br>&bull; <code>missingQty</code> &rarr; permanently written off to <code>retiredQuantity</code>.
+              <br>&bull; <code>rentedOut</code> &rarr; decremented by total handled units.
+            </div>
+            <div class="workflow-step-details">
+              <div class="workflow-step-detail-item"><strong>Reducer Trigger</strong><span>processReturnCheckIn(...)</span></div>
+              <div class="workflow-step-detail-item"><strong>Condition Rating</strong><span>Updated to user selection (Good/Fair/Damaged)</span></div>
+              <div class="workflow-step-detail-item"><strong>Contract Status</strong><span>Set to "Returned" if all units accounted for</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         WORKFLOW 5: DAMAGE EVALUATION & WORKSHOP REPAIR
+         ========================================================================= -->
+    <section id="flow-5" class="content-card">
+      <div class="content-card-header">
+        <div>
+          <span class="badge badge-green" style="margin-bottom: 0.35rem;">Workflow 5 · Quality Gate</span>
+          <h2>Damage Assessment, Dispute &amp; Workshop Certification Workflow</h2>
+          <p>Strict quality gate ensuring damaged equipment is certified before returning to stock</p>
+        </div>
+        <span class="badge badge-green">Implemented</span>
+      </div>
+
+      <div class="workflow-step-list">
+        <div class="workflow-step">
+          <div class="workflow-step-number">1</div>
+          <div class="workflow-step-content">
+            <div class="workflow-step-title"><span>Step 1: File Incident Damage Report</span></div>
+            <div class="workflow-step-body">Staff opens <code>DamageReportModal</code>. Inputs damage description, severity (Minor, Moderate, Severe), before/after photo URLs, suspected cause (Customer Misuse, Accidental Handling, Transport Transit, Normal Wear), estimated repair cost, and proposed customer charge.</div>
+          </div>
+        </div>
+        <div class="workflow-step">
+          <div class="workflow-step-number">2</div>
+          <div class="workflow-step-content">
+            <div class="workflow-step-title"><span>Step 2: Generate Workshop Work Order</span></div>
+            <div class="workflow-step-body">Technician creates <code>RepairWorkOrder</code> with assigned technician, spare parts cost, labor cost, and priority. Status progresses: <code>Draft</code> &rarr; <code>In Progress</code> &rarr; <code>Awaiting Parts</code> &rarr; <code>Ready for Inspection</code>.</div>
+          </div>
+        </div>
+        <div class="workflow-step">
+          <div class="workflow-step-number">3</div>
+          <div class="workflow-step-content">
+            <div class="workflow-step-title"><span>Step 3: Quality Gate Check &amp; Inventory Release</span></div>
+            <div class="workflow-step-body">
+              <strong>CRITICAL BUSINESS RULE:</strong> Under <code>updateWorkOrderStatus()</code>, gear is returned to rentable stock IF AND ONLY IF:
+              <code>status === 'Completed' &amp;&amp; inspectionPassed === true</code>.
+              When met: <code>underRepair -= 1</code>, <code>physicallyAvailable += 1</code>, and operational status returns to <code>Available</code>.
+            </div>
+            <div class="workflow-step-details">
+              <div class="workflow-step-detail-item"><strong>Quality Enforcement</strong><span>Guaranteed in AppContext.tsx (lines 1386-1400)</span></div>
+              <div class="workflow-step-detail-item"><strong>Post-Repair Condition</strong><span>Updated to 'Good' or 'Excellent'</span></div>
+              <div class="workflow-step-detail-item"><strong>Audit Log</strong><span>WORK_ORDER_COMPLETED</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         WORKFLOW 6: OVERDUE & EXTENSION
+         ========================================================================= -->
+    <section id="flow-6" class="content-card">
+      <div class="content-card-header">
+        <div>
+          <span class="badge badge-green" style="margin-bottom: 0.35rem;">Workflow 6 · Exception Handling</span>
+          <h2>Overdue Return Management &amp; Rental Extension Workflow</h2>
+          <p>Collision checking for rental extensions and managerial overdue penalty resolution</p>
+        </div>
+        <span class="badge badge-green">Implemented</span>
+      </div>
+
+      <div class="workflow-step-list">
+        <div class="workflow-step">
+          <div class="workflow-step-number">1</div>
+          <div class="workflow-step-content">
+            <div class="workflow-step-title"><span>Rental Extension with Conflict Detection</span></div>
+            <div class="workflow-step-body">
+              When a client requests extra days, staff opens <code>RentalExtensionModal</code>. The system evaluates whether extending the return date overlaps with confirmed future bookings for any reserved material line. If a conflict exists and <code>allowOverride</code> is false, extension is blocked: <em>"Conflict detected: Extension would overlap with existing confirmed booking!"</em>
+            </div>
+          </div>
+        </div>
+        <div class="workflow-step">
+          <div class="workflow-step-number">2</div>
+          <div class="workflow-step-content">
+            <div class="workflow-step-title"><span>Overdue Late Fee Resolution</span></div>
+            <div class="workflow-step-body">
+              For contracts passing their expected return date, <code>OverdueResolutionModal</code> allows assessing late fees. If waived by management, the fee is forgiven with audit justification notes. If billed, the invoice totalAmount and outstandingBalance are incremented accordingly.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         WORKFLOW 7: DIRECT SALES
+         ========================================================================= -->
+    <section id="flow-7" class="content-card">
+      <div class="content-card-header">
+        <div>
+          <span class="badge badge-green" style="margin-bottom: 0.35rem;">Workflow 7 · Outright Sales</span>
+          <h2>Direct Equipment Sales &amp; Stock Write-Off Workflow</h2>
+          <p>Gross margin formulation and permanent ownership decrement upon fulfillment</p>
+        </div>
+        <span class="badge badge-green">Implemented</span>
+      </div>
+
+      <div class="workflow-step-list">
+        <div class="workflow-step">
+          <div class="workflow-step-number">1</div>
+          <div class="workflow-step-content">
+            <div class="workflow-step-title"><span>Sales Order Creation &amp; Gross Margin</span></div>
+            <div class="workflow-step-body">User adds equipment lines in <code>SalesOrderModal</code>. Real-time gross profit is calculated per line: <code>(unitPrice - purchaseCost) * quantity</code>. Order is saved as <code>Quotation</code> or <code>Confirmed</code>.</div>
+          </div>
+        </div>
+        <div class="workflow-step">
+          <div class="workflow-step-number">2</div>
+          <div class="workflow-step-content">
+            <div class="workflow-step-title"><span>Fulfillment &amp; Permanent Stock Out</span></div>
+            <div class="workflow-step-body">
+              Clicking "Fulfill" in <code>SalesView</code> invokes <code>fulfillSalesOrder()</code>. Unlike rentals, stock is <strong>permanently written off</strong>: <code>totalOwned -= qty</code> and <code>physicallyAvailable -= qty</code>. Status becomes <code>Fulfilled</code>.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         WORKFLOW 8: BILLING & DEPOSIT VAULT
+         ========================================================================= -->
+    <section id="flow-8" class="content-card">
+      <div class="content-card-header">
+        <div>
+          <span class="badge badge-green" style="margin-bottom: 0.35rem;">Workflow 8 · Financial Governance</span>
+          <h2>Billing, Receivables &amp; Security Deposit Liability Vault Workflow</h2>
+          <p>Segregating customer trust deposits from operating revenue and handling multi-payment receivables</p>
+        </div>
+        <span class="badge badge-green">Implemented</span>
+      </div>
+
+      <div class="workflow-step-list">
+        <div class="workflow-step">
+          <div class="workflow-step-number">1</div>
+          <div class="workflow-step-content">
+            <div class="workflow-step-title"><span>Partial Payments &amp; Verbal Terms</span></div>
+            <div class="workflow-step-body">
+              In <code>BillingView</code>, accountants record partial payments via <code>PaymentModal</code> (Cash, Bank Wire, Credit Card). Each payment appends to <code>invoice.payments[]</code> and reduces <code>outstandingBalance</code>. Verbal payment promises by authorized officers are recorded with promised dates and management pending flags.
+            </div>
+          </div>
+        </div>
+        <div class="workflow-step">
+          <div class="workflow-step-number">2</div>
+          <div class="workflow-step-content">
+            <div class="workflow-step-title"><span>Security Deposit Liability Vault Lifecycle</span></div>
+            <div class="workflow-step-body">
+              Deposits are tracked in a dedicated trust vault:
+              <br>&bull; <strong>Deduction:</strong> If equipment is damaged, staff selects specific materials from the catalog, computes replacement values, and forfeits trust funds with written explanation.
+              <br>&bull; <strong>Refund:</strong> If equipment passes inspection cleanly, staff records a deposit refund, transitioning status to <code>Refunded</code>.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Document Footer -->
+  <footer class="doc-footer">
+    <div class="doc-footer-inner">
+      <div>
+        <strong style="color: #ffffff; display: block; font-size: 1rem;">Stock Management System UI Specification</strong>
+        <span>Senior Business Analyst &amp; Software Architect Technical Report · Event Operations Suite</span>
+      </div>
+      <div>
+        <span style="font-family: var(--font-mono); font-size: 0.75rem; color: #94a3b8;">Frontend Stack: React 19 · Vite 8 · Tailwind v4 · TypeScript 5.7</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

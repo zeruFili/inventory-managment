@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module Directory — Stock Management System Analysis</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Navigation Header -->
+  <header class="doc-header">
+    <div class="doc-header-content">
+      <a href="index.html" class="doc-brand">
+        <span class="doc-brand-badge">Doqa Suite</span>
+        <div>
+          <span class="doc-brand-title">Stock Management System</span>
+          <span class="doc-brand-subtitle">Frontend Architecture & UI Analysis</span>
+        </div>
+      </a>
+      <nav class="doc-nav">
+        <a href="index.html" class="doc-nav-link">Overview</a>
+        <a href="modules.html" class="doc-nav-link active">Module Directory</a>
+        <a href="module-details.html" class="doc-nav-link">Module Details</a>
+        <a href="workflows.html" class="doc-nav-link">Workflows</a>
+        <a href="architecture.html" class="doc-nav-link">Architecture</a>
+        <a href="data-analysis.html" class="doc-nav-link">Data & Logic</a>
+        <a href="reports-and-rules.html" class="doc-nav-link">Reports & Rules</a>
+        <a href="limitations.html" class="doc-nav-link">Limitations & Future</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="doc-container">
+
+    <!-- Page Hero -->
+    <section class="page-hero">
+      <span class="page-hero-tag">Chapter 1 · Discovered System Modules</span>
+      <h1>Complete Module Directory</h1>
+      <p>
+        An evidence-based directory of all functional modules discovered across the codebase.
+        This catalog distinguishes between active modules mounted within the primary application router and
+        fully authored standalone components present in the repository awaiting navigation integration.
+      </p>
+    </section>
+
+    <!-- Search & Filter Toolbar -->
+    <section class="filter-toolbar">
+      <div class="search-input-group">
+        <span class="search-icon">&#128269;</span>
+        <input
+          type="text"
+          id="moduleSearchInput"
+          class="search-input"
+          placeholder="Filter modules by name, keyword, component, or responsibility..."
+        >
+      </div>
+
+      <div class="filter-pills">
+        <button class="filter-pill active" data-filter="all">All Modules (<span id="visibleModuleCount">15</span>)</button>
+        <button class="filter-pill" data-filter="executive">Executive &amp; BI</button>
+        <button class="filter-pill" data-filter="inventory">Inventory &amp; Stock</button>
+        <button class="filter-pill" data-filter="rentals">Rentals</button>
+        <button class="filter-pill" data-filter="maintenance">Maintenance</button>
+        <button class="filter-pill" data-filter="commerce">Sales</button>
+        <button class="filter-pill" data-filter="billing">Billing &amp; Finance</button>
+        <button class="filter-pill" data-filter="stakeholders">CRM &amp; Suppliers</button>
+        <button class="filter-pill" data-filter="governance">Security &amp; Admin</button>
+        <button class="filter-pill" data-filter="unmounted">Unmounted Modules</button>
+      </div>
+    </section>
+
+    <!-- Module Grid -->
+    <section class="module-grid" id="moduleCardsContainer">
+
+      <!-- Module 1: Dashboard -->
+      <div class="module-card" data-category="executive" data-status="mounted">
+        <div>
+          <div class="module-card-header">
+            <div class="module-card-category">
+              <span>Executive &amp; Operations</span>
+              <span class="badge badge-green">Mounted</span>
+            </div>
+            <h3 class="module-card-title">Dashboard &amp; Executive BI</h3>
+          </div>
+          <p class="module-card-desc">
+            Provides a dual-perspective operations console (for floor managers) and CEO executive dashboard (for C-suite leadership). Aggregates real-time fleet counts, revenue trend comparisons, upcoming dispatches, and urgent alert feeds.
+          </p>
+          <div class="module-card-meta">
+            <div class="module-card-meta-row">
+              <span>Primary View:</span>
+              <span class="code-pill">DashboardView.tsx</span>
+            </div>
+            <div class="module-card-meta-row">
+              <span>Key Features:</span>
+              <span>Operational vs CEO Executive toggle, Utilization rate (68.4%), Needs Attention panel</span>
+            </div>
+            <div class="module-card-meta-row">
+              <span>Dependencies:</span>
+              <span>materials[], rentals[], invoices[], workOrders[]</span>
+            </div>
+          </div>
+        </div>
+        <div class="module-card-footer">
+          <span style="font-size: 0.75rem; color: #64748b; font-weight: 600;">Router: "Dashboard"</span>
+          <a href="module-details.html#module-dashboard" class="btn btn-secondary">Deep Dive &rarr;</a>
+        </div>
+      </div>
+
+      <!-- Module 2: Material Registry & Catalog -->
+      <div class="module-card" data-category="inventory" data-status="mounted">
+        <div>
+          <div class="module-card-header">
+            <div class="module-card-category">
+              <span>Inventory &amp; Tracking</span>
+              <span class="badge badge-green">Mounted</span>
+            </div>
+            <h3 class="module-card-title">Material Registry &amp; Catalog</h3>
+          </div>
+          <p class="module-card-desc">
+            The core equipment catalog enabling 3-level hierarchical navigation: Level 1 category browser across 10 event categories, Level 2 model catalog, and Level 3 individual units view. Handles SKU codes, storage locations, pricing, and safety thresholds.
+          </p>
+          <div class="module-card-meta">
+            <div class="module-card-meta-row">
+              <span>Primary Views:</span>
+              <span class="code-pill">InventoryView.tsx</span>, <span class="code-pill">CategoryBrowser.tsx</span>
+            </div>
+            <div class="module-card-meta-row">
+              <span>Modals:</span>
+              <span class="code-pill">MaterialModal.tsx</span>
+            </div>
+            <div class="module-card-meta-row">
+              <span>Dependencies:</span>
+              <span>materials[], suppliers[], categories[]</span>
+            </div>
+          </div>
+        </div>
+        <div class="module-card-footer">
+          <span style="font-size: 0.75rem; color: #64748b; font-weight: 600;">Router: "Inventory"</span>
+          <a href="module-details.html#module-inventory" class="btn btn-secondary">Deep Dive &rarr;</a>
+        </div>
+      </div>
+
+      <!-- Module 3: Individually Tracked Units -->
+      <div class="module-card" data-category="inventory" data-status="mounted">
+        <div>
+          <div class="module-card-header">
+            <div class="module-card-category">
+              <span>Inventory &amp; Tracking</span>
+              <span class="badge badge-green">Mounted</span>
+            </div>
+            <h3 class="module-card-title">Individually Tracked Units</h3>
+          </div>
+          <p class="module-card-desc">
+            Granular asset-level tracking interface. Provides unique serial numbers, barcodes, physical conditions (New, Excellent, Good, Fair, Damaged, Beyond Repair), operational status (Available, Rented, Under Repair), and customer assignment.
+          </p>
+          <div class="module-card-meta">
+            <div class="module-card-meta-row">
+              <span>Primary View:</span>
+              <span class="code-pill">IndividualUnitsView.tsx</span>
+            </div>
+            <div class="module-card-meta-row">
+              <span>Utility Engine:</span>
+              <span class="code-pill">getIndividualItemsForModel()</span>
+            </div>
+            <div class="module-card-meta-row">
+              <span>Dependencies:</span>
+              <span>trackedItems[], rentals[], MaterialCondition</span>
+            </div>
+          </div>
+        </div>
+        <div class="module-card-footer">
+          <span style="font-size: 0.75rem; color: #64748b; font-weight: 600;">Child of: InventoryView</span>
+          <a href="module-details.html#module-units" class="btn btn-secondary">Deep Dive &rarr;</a>
+        </div>
+      </div>
+
+      <!-- Module 4: Model Group Overview & Financials -->
+      <div class="module-card" data-category="inventory" data-status="mounted">
+        <div>
+          <div class="module-card-header">
+            <div class="module-card-category">
+              <span>Inventory Analytics</span>
+              <span class="badge badge-green">Mounted</span>
+            </div>
+            <h3 class="module-card-title">Model Group Overview &amp; ROI</h3>
+          </div>
+          <p class="module-card-desc">
+            Aggregated analytical inspector launched from catalog rows. Features four dedicated tabs: Group Overview metrics, Rental Client Breakdown, Maintenance Work Orders, and Financial ROI Timeline with price change audit logs.
+          </p>
+          <div class="module-card-meta">
+            <div class="module-card-meta-row">
+              <span>Modal Component:</span>
+              <span class="code-pill">ModelGroupOverviewModal.tsx</span>
+            </div>
+            <div class="module-card-meta-row">
+              <span>Calculation Engine:</span>
+              <span class="code-pill">calculateModelFinancialAnalytics()</span>
+            </div>
+            <div class="module-card-meta-row">
+              <span>Dependencies:</span>
+              <span>rentals[], workOrders[], priceHistory[]</span>
+            </div>
+          </div>
+        </div>
+        <div class="module-card-footer">
+          <span style="font-size: 0.75rem; color: #64748b; font-weight: 600;">Modal in: InventoryView</span>
+          <a href="module-details.html#module-model-overview" class="btn btn-secondary">Deep Dive &rarr;</a>
+        </div>
+      </div>
+
+      <!-- Module 5: Rental Reservations & Scheduling -->
+      <div class="module-card" data-category="rentals" data-status="mounted">
+        <div>
+          <div class="module-card-header">
+            <div class="module-card-category">
+              <span>Rental Operations</span>
+              <span class="badge badge-green">Mounted</span>
+            </div>
+            <h3 class="module-card-title">Rental Reservations &amp; Scheduling</h3>
+          </div>
+          <p class="module-card-desc">
+            The core booking and reservation management engine. Integrates real-time availability collision detection, rental extension workflows with collision warnings, overdue penalty resolution, and dual list/calendar views.
+          </p>
+          <div class="module-card-meta">
+            <div class="module-card-meta-row">
+              <span>Primary Views:</span>
+              <span class="code-pill">RentalsView.tsx</span>, <span class="code-pill">RentalCalendar.tsx</span>
+            </div>
+            <div class="module-card-meta-row">
+              <span>Modals:</span>
+              <span class="code-pill">RentalReservationModal.tsx</span>, <span class="code-pill">RentalExtensionModal.tsx</span>
+            </div>
+            <div class="module-card-meta-row">
+              <span>Dependencies:</span>
+              <span>checkMaterialAvailability(), invoices, deposits</span>
+            </div>
+          </div>
+        </div>
+        <div class="module-card-footer">
+          <span style="font-size: 0.75rem; color: #64748b; font-weight: 600;">Router: "Rentals"</span>
+          <a href="module-details.html#module-rentals" class="btn btn-secondary">Deep Dive &rarr;</a>
+        </div>
+      </div>
+
+      <!-- Module 6: Inspection & Workshop Care -->
+      <div class="module-card" data-category="maintenance" data-status="mounted">
+        <div>
+          <div class="module-card-header">
+            <div class="module-card-category">
+              <span>Asset Care &amp; Workshop</span>
+              <span class="badge badge-green">Mounted</span>
+            </div>
+            <h3 class="module-card-title">Return Check-In &amp; Maintenance</h3>
+          </div>
+          <p class="module-card-desc">
+            Intake dock and workshop console. Manages post-event equipment return check-ins, multi-line return checklists, damage claims with photos and root cause analysis, repair work orders, and strict final inspection pass gates before restocking.
+          </p>
+          <div class="module-card-meta">
+            <div class="module-card-meta-row">
+              <span>Primary View:</span>
+              <span class="code-pill">MaintenanceView.tsx</span>
+            </div>
+            <div class="module-card-meta-row">
+              <span>Modals:</span>
+              <span class="code-pill">ReturnCheckInModal.tsx</span>, <span class="code-pill">DamageReportModal.tsx</span>, <span class="code-pill">WorkOrderModal.tsx</span>
+            </div>
+            <div class="module-card-meta-row">
+              <span>Dependencies:</span>
+              <span>damageReports[], workOrders[], processReturnCheckIn()</span>
+            </div>
+          </div>
+        </div>
+        <div class="module-card-footer">
+          <span style="font-size: 0.75rem; color: #64748b; font-weight: 600;">Router: "Maintenance"</span>
+          <a href="module-details.html#module-maintenance" class="btn btn-secondary">Deep Dive &rarr;</a>
+        </div>
+      </div>
+
+      <!-- Module 7: Direct Sales & Order Fulfillment -->
+      <div class="module-card" data-category="commerce" data-status="mounted">
+        <div>
+          <div class="module-card-header">
+            <div class="module-card-category">
+              <span>Commerce &amp; Fulfillment</span>
+              <span class="badge badge-green">Mounted</span>
+            </div>
+            <h3 class="module-card-title">Direct Sales &amp; Quotations</h3>
+          </div>
+          <p class="module-card-desc">
+            Manages direct equipment sales orders, quotation creation, multi-item line pricing, gross margin calculations (Selling Price minus Purchase Cost), automated invoice creation, and permanent inventory stock deductions upon fulfillment.
+          </p>
+          <div class="module-card-meta">
+            <div class="module-card-meta-row">
+              <span>Primary View:</span>
+              <span class="code-pill">SalesView.tsx</span>
+            </div>
+            <div class="module-card-meta-row">
+              <span>Modal:</span>
+              <span class="code-pill">SalesOrderModal.tsx</span>
+            </div>
+            <div class="module-card-meta-row">
+              <span>Dependencies:</span>
+              <span>salesOrders[], fulfillSalesOrder(), invoices[]</span>
+            </div>
+          </div>
+        </div>
+        <div class="module-card-footer">
+          <span style="font-size: 0.75rem; color: #64748b; font-weight: 600;">Router: "Sales"</span>
+          <a href="module-details.html#module-sales" class="btn btn-secondary">Deep Dive &rarr;</a>
+        </div>
+      </div>
+
+      <!-- Module 8: Billing & Security Deposit Vault -->
+      <div class="module-card" data-category="billing" data-status="mounted">
+        <div>
+          <div class="module-card-header">
+            <div class="module-card-category">
+              <span>Finance &amp; Settlements</span>
+              <span class="badge badge-green">Mounted</span>
+            </div>
+            <h3 class="module-card-title">Billing &amp; Deposit Liability Vault</h3>
+          </div>
+          <p class="module-card-desc">
+            Comprehensive financial management console. Handles accounts receivable, partial payments, verbal payment agreements, and maintains an isolated Security Deposit Vault where customer funds are held in trust and never recognized as revenue until forfeited.
+          </p>
+          <div class="module-card-meta">
+            <div class="module-card-meta-row">
+              <span>Primary View:</span>
+              <span class="code-pill">BillingView.tsx</span>
+            </div>
+            <div class="module-card-meta-row">
+              <span>Modals:</span>
+              <span class="code-pill">PaymentModal.tsx</span>, <span class="code-pill">CreateDepositModal.tsx</span>, <span class="code-pill">CreateInvoiceModal.tsx</span>
+            </div>
+            <div class="module-card-meta-row">
+              <span>Dependencies:</span>
+              <span>invoices[], securityDeposits[], recordInvoicePayment()</span>
+            </div>
+          </div>
+        </div>
+        <div class="module-card-footer">
+          <span style="font-size: 0.75rem; color: #64748b; font-weight: 600;">Router: "Billing"</span>
+          <a href="module-details.html#module-billing" class="btn btn-secondary">Deep Dive &rarr;</a>
+        </div>
+      </div>
+
+      <!-- Module 9: Customer Directory & 360 Profile -->
+      <div class="module-card" data-category="stakeholders" data-status="mounted">
+        <div>
+          <div class="module-card-header">
+            <div class="module-card-category">
+              <span>CRM &amp; Clients</span>
+              <span class="badge badge-green">Mounted</span>
+            </div>
+            <h3 class="module-card-title">Customer Directory &amp; 360° Profile</h3>
+          </div>
+          <p class="module-card-desc">
+            Client registry distinguishing corporate accounts from individuals. Includes master contract signed status, credit limits, and a comprehensive 360° slide-out drawer consolidating active rentals, security deposit liabilities, open damage claims, and balances.
+          </p>
+          <div class="module-card-meta">
+            <div class="module-card-meta-row">
+              <span>Primary View:</span>
+              <span class="code-pill">CustomersView.tsx</span>
+            </div>
+            <div class="module-card-meta-row">
+              <span>Drawer / Modal:</span>
+              <span class="code-pill">CustomerProfileDrawer.tsx</span>, <span class="code-pill">CustomerModal.tsx</span>
+            </div>
+            <div class="module-card-meta-row">
+              <span>Dependencies:</span>
+              <span>customers[], rentals[], securityDeposits[]</span>
+            </div>
+          </div>
+        </div>
+        <div class="module-card-footer">
+          <span style="font-size: 0.75rem; color: #64748b; font-weight: 600;">Router: "Customers"</span>
+          <a href="module-details.html#module-customers" class="btn btn-secondary">Deep Dive &rarr;</a>
+        </div>
+      </div>
+
+      <!-- Module 10: Supplier Management -->
+      <div class="module-card" data-category="stakeholders" data-status="mounted">
+        <div>
+          <div class="module-card-header">
+            <div class="module-card-category">
+              <span>Procurement &amp; Supply</span>
+              <span class="badge badge-green">Mounted</span>
+            </div>
+            <h3 class="module-card-title">Supplier &amp; Vendor Management</h3>
+          </div>
+          <p class="module-card-desc">
+            Vendor relationship directory tracking authorized manufacturers, equipment distributors, supplied category classifications, total cumulative purchases, outstanding trade payables, and warranty service terms.
+          </p>
+          <div class="module-card-meta">
+            <div class="module-card-meta-row">
+              <span>Primary View:</span>
+              <span class="code-pill">SuppliersView.tsx</span>
+            </div>
+            <div class="module-card-meta-row">
+              <span>Modal:</span>
+              <span class="code-pill">SupplierModal.tsx</span>
+            </div>
+            <div class="module-card-meta-row">
+              <span>Dependencies:</span>
+              <span>suppliers[], materials[], addSupplier()</span>
+            </div>
+          </div>
+        </div>
+        <div class="module-card-footer">
+          <span style="font-size: 0.75rem; color: #64748b; font-weight: 600;">Router: "Suppliers"</span>
+          <a href="module-details.html#module-suppliers" class="btn btn-secondary">Deep Dive &rarr;</a>
+        </div>
+      </div>
+
+      <!-- Module 11: Executive Reports -->
+      <div class="module-card" data-category="executive" data-status="mounted">
+        <div>
+          <div class="module-card-header">
+            <div class="module-card-category">
+              <span>Executive &amp; BI</span>
+              <span class="badge badge-green">Mounted</span>
+            </div>
+            <h3 class="module-card-title">Executive Reports &amp; Analytics</h3>
+          </div>
+          <p class="module-card-desc">
+            Audited financial reconciliation and business intelligence dashboard. Offers multi-period reporting across three domains: Financial Statement (P&amp;L), Inventory Valuation &amp; Asset Depreciation, and Maintenance &amp; Damage Loss reports.
+          </p>
+          <div class="module-card-meta">
+            <div class="module-card-meta-row">
+              <span>Primary View:</span>
+              <span class="code-pill">ReportsView.tsx</span>
+            </div>
+            <div class="module-card-meta-row">
+              <span>Export Triggers:</span>
+              <span>CSV, PDF Print Statement simulation</span>
+            </div>
+            <div class="module-card-meta-row">
+              <span>Dependencies:</span>
+              <span>materials[], invoices[], workOrders[]</span>
+            </div>
+          </div>
+        </div>
+        <div class="module-card-footer">
+          <span style="font-size: 0.75rem; color: #64748b; font-weight: 600;">Router: "Reports"</span>
+          <a href="module-details.html#module-reports" class="btn btn-secondary">Deep Dive &rarr;</a>
+        </div>
+      </div>
+
+      <!-- Module 12: Users & Roles -->
+      <div class="module-card" data-category="governance" data-status="mounted">
+        <div>
+          <div class="module-card-header">
+            <div class="module-card-category">
+              <span>Access &amp; Security</span>
+              <span class="badge badge-green">Mounted</span>
+            </div>
+            <h3 class="module-card-title">User Accounts, Roles &amp; RBAC</h3>
+          </div>
+          <p class="module-card-desc">
+            Enterprise security architecture console defining the 6 role definitions, permissions, branch assignments, and access boundaries. Features instant persona assumption to verify role-restricted views in real time.
+          </p>
+          <div class="module-card-meta">
+            <div class="module-card-meta-row">
+              <span>Primary View:</span>
+              <span class="code-pill">UsersRolesView.tsx</span>
+            </div>
+            <div class="module-card-meta-row">
+              <span>Modal:</span>
+              <span class="code-pill">UserModal.tsx</span>
+            </div>
+            <div class="module-card-meta-row">
+              <span>Dependencies:</span>
+              <span>users[], currentUser, switchUserRole(), assumeUser()</span>
+            </div>
+          </div>
+        </div>
+        <div class="module-card-footer">
+          <span style="font-size: 0.75rem; color: #64748b; font-weight: 600;">Router: "Users"</span>
+          <a href="module-details.html#module-users" class="btn btn-secondary">Deep Dive &rarr;</a>
+        </div>
+      </div>
+
+      <!-- Module 13: Logistics & Dispatch (Unmounted) -->
+      <div class="module-card" data-category="unmounted" data-status="unmounted" style="border: 1px solid #fde68a; background: #fffdf5;">
+        <div>
+          <div class="module-card-header">
+            <div class="module-card-category">
+              <span style="color: #b45309;">Field Operations</span>
+              <span class="badge badge-amber">Authored · Unmounted</span>
+            </div>
+            <h3 class="module-card-title" style="color: #78350f;">Logistics, Dispatch &amp; e-POD</h3>
+          </div>
+          <p class="module-card-desc">
+            A fully authored transportation management component with driver route dispatch console, delivery task status lifecycles, and electronic Proof of Delivery (e-POD) modal with recipient signature capture. Exists in source code but currently unmounted from router.
+          </p>
+          <div class="module-card-meta">
+            <div class="module-card-meta-row">
+              <span>Component File:</span>
+              <span class="code-pill">src/components/logistics/LogisticsView.tsx</span>
+            </div>
+            <div class="module-card-meta-row">
+              <span>Modals:</span>
+              <span class="code-pill">DeliveryTaskModal.tsx</span>, <span class="code-pill">ProofOfDeliveryModal.tsx</span>
+            </div>
+            <div class="module-card-meta-row">
+              <span>State Hook:</span>
+              <span>deliveryTasks[], updateDeliveryTaskStatus()</span>
+            </div>
+          </div>
+        </div>
+        <div class="module-card-footer">
+          <span style="font-size: 0.75rem; color: #b45309; font-weight: 700;">Needs Route Wiring</span>
+          <a href="module-details.html#module-logistics" class="btn btn-gold">Inspect Code &rarr;</a>
+        </div>
+      </div>
+
+      <!-- Module 14: Settings & Configuration (Unmounted) -->
+      <div class="module-card" data-category="unmounted" data-status="unmounted" style="border: 1px solid #fde68a; background: #fffdf5;">
+        <div>
+          <div class="module-card-header">
+            <div class="module-card-category">
+              <span style="color: #b45309;">System Governance</span>
+              <span class="badge badge-amber">Authored · Unmounted</span>
+            </div>
+            <h3 class="module-card-title" style="color: #78350f;">System Configuration &amp; Settings</h3>
+          </div>
+          <p class="module-card-desc">
+            Dedicated system configuration console providing warehouse branch management, operating depot addresses, return grace period sliders (hours), default VAT tax rates (8.5%), automated overdue alert triggers, and deposit retention policies.
+          </p>
+          <div class="module-card-meta">
+            <div class="module-card-meta-row">
+              <span>Component File:</span>
+              <span class="code-pill">src/components/admin/SettingsView.tsx</span>
+            </div>
+            <div class="module-card-meta-row">
+              <span>Config Policies:</span>
+              <span>Grace hours, VAT tax rate, branches, overdue alerts</span>
+            </div>
+            <div class="module-card-meta-row">
+              <span>State Hook:</span>
+              <span>Local component state with showToast feedback</span>
+            </div>
+          </div>
+        </div>
+        <div class="module-card-footer">
+          <span style="font-size: 0.75rem; color: #b45309; font-weight: 700;">Needs Route Wiring</span>
+          <a href="module-details.html#module-settings" class="btn btn-gold">Inspect Code &rarr;</a>
+        </div>
+      </div>
+
+      <!-- Module 15: Security Audit Log (Unmounted) -->
+      <div class="module-card" data-category="unmounted" data-status="unmounted" style="border: 1px solid #fde68a; background: #fffdf5;">
+        <div>
+          <div class="module-card-header">
+            <div class="module-card-category">
+              <span style="color: #b45309;">Compliance &amp; Audit</span>
+              <span class="badge badge-amber">Authored · Unmounted</span>
+            </div>
+            <h3 class="module-card-title" style="color: #78350f;">Security Audit Trail &amp; Logs</h3>
+          </div>
+          <p class="module-card-desc">
+            A comprehensive, filterable audit log viewer displaying immutable operational history across 8 business domains (Inventory, Rentals, Billing, Maintenance, Security, etc.) with timestamp, user role, record ID, and before/after values.
+          </p>
+          <div class="module-card-meta">
+            <div class="module-card-meta-row">
+              <span>Component File:</span>
+              <span class="code-pill">src/components/admin/AuditLogView.tsx</span>
+            </div>
+            <div class="module-card-meta-row">
+              <span>Engine Status:</span>
+              <span style="color: #047857; font-weight: 700;">Engine actively logging in AppContext</span>
+            </div>
+            <div class="module-card-meta-row">
+              <span>Dataset:</span>
+              <span>auditLogs[] array in AppContext</span>
+            </div>
+          </div>
+        </div>
+        <div class="module-card-footer">
+          <span style="font-size: 0.75rem; color: #b45309; font-weight: 700;">Needs Route Wiring</span>
+          <a href="module-details.html#module-audit" class="btn btn-gold">Inspect Code &rarr;</a>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Document Footer -->
+  <footer class="doc-footer">
+    <div class="doc-footer-inner">
+      <div>
+        <strong style="color: #ffffff; display: block; font-size: 1rem;">Stock Management System UI Specification</strong>
+        <span>Senior Business Analyst &amp; Software Architect Technical Report · Event Operations Suite</span>
+      </div>
+      <div>
+        <span style="font-family: var(--font-mono); font-size: 0.75rem; color: #94a3b8;">Frontend Stack: React 19 · Vite 8 · Tailwind v4 · TypeScript 5.7</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

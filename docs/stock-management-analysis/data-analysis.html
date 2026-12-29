@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Data Analysis & Calculation Logic — Stock Management System</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Navigation Header -->
+  <header class="doc-header">
+    <div class="doc-header-content">
+      <a href="index.html" class="doc-brand">
+        <span class="doc-brand-badge">Doqa Suite</span>
+        <div>
+          <span class="doc-brand-title">Stock Management System</span>
+          <span class="doc-brand-subtitle">Frontend Architecture & UI Analysis</span>
+        </div>
+      </a>
+      <nav class="doc-nav">
+        <a href="index.html" class="doc-nav-link">Overview</a>
+        <a href="modules.html" class="doc-nav-link">Module Directory</a>
+        <a href="module-details.html" class="doc-nav-link">Module Details</a>
+        <a href="workflows.html" class="doc-nav-link">Workflows</a>
+        <a href="architecture.html" class="doc-nav-link">Architecture</a>
+        <a href="data-analysis.html" class="doc-nav-link active">Data & Logic</a>
+        <a href="reports-and-rules.html" class="doc-nav-link">Reports & Rules</a>
+        <a href="limitations.html" class="doc-nav-link">Limitations & Future</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="doc-container">
+
+    <!-- Page Hero -->
+    <section class="page-hero">
+      <span class="page-hero-tag">Chapter 5 · Data Models &amp; Logic Specification</span>
+      <h1>Mock Data Structures, Calculations &amp; State Handling</h1>
+      <p>
+        Detailed documentation of entity schemas, TypeScript interface structures, mock dataset inventory,
+        inventory calculation equations, and in-memory state transition patterns.
+      </p>
+    </section>
+
+    <!-- Mock Dataset Inventory Table -->
+    <section class="content-card">
+      <div class="content-card-header">
+        <div>
+          <h2>Mock Dataset Inventory (src/data/mockData.ts)</h2>
+          <p>Exhaustive inventory of the 13 collections comprising the 3,873-line baseline dataset</p>
+        </div>
+        <span class="badge badge-green">3,873 LoC · 137 KB</span>
+      </div>
+
+      <div class="table-container">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Export Identifier</th>
+              <th>TypeScript Interface</th>
+              <th>Record Count</th>
+              <th>Sample ID Range</th>
+              <th>Business Domain Responsibility</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>initialUsers</code></td>
+              <td><code>User[]</code></td>
+              <td>6 records</td>
+              <td><code>usr-01</code> to <code>usr-06</code></td>
+              <td>Staff accounts representing all 6 RBAC roles across branches</td>
+            </tr>
+            <tr>
+              <td><code>initialMaterials</code></td>
+              <td><code>Material[]</code></td>
+              <td>28 models</td>
+              <td><code>MAT-2025-01</code> to <code>MAT-2025-28</code></td>
+              <td>Master equipment catalog with nested serials and pricing history</td>
+            </tr>
+            <tr>
+              <td><code>initialCustomers</code></td>
+              <td><code>Customer[]</code></td>
+              <td>7 records</td>
+              <td><code>CUS-0688</code> to <code>CUS-0841</code></td>
+              <td>Corporate clients, individual VIPs, and signed contract statuses</td>
+            </tr>
+            <tr>
+              <td><code>initialSuppliers</code></td>
+              <td><code>Supplier[]</code></td>
+              <td>5 records</td>
+              <td><code>SUP-01</code> to <code>SUP-05</code></td>
+              <td>Equipment manufacturers, wholesale distributors, and warranty terms</td>
+            </tr>
+            <tr>
+              <td><code>initialRentals</code></td>
+              <td><code>RentalReservation[]</code></td>
+              <td>12 records</td>
+              <td><code>RNT-0988</code> to <code>RNT-1052</code></td>
+              <td>Active, confirmed, overdue, and returned rental booking contracts</td>
+            </tr>
+            <tr>
+              <td><code>initialDeliveryTasks</code></td>
+              <td><code>DeliveryTask[]</code></td>
+              <td>7 records</td>
+              <td><code>DEL-501</code> to <code>DEL-507</code></td>
+              <td>Driver dispatch route assignments and electronic POD milestones</td>
+            </tr>
+            <tr>
+              <td><code>initialSalesOrders</code></td>
+              <td><code>SalesOrder[]</code></td>
+              <td>5 records</td>
+              <td><code>SO-2081</code> to <code>SO-2085</code></td>
+              <td>Equipment sales orders, quotations, and gross profit tracking</td>
+            </tr>
+            <tr>
+              <td><code>initialInvoices</code></td>
+              <td><code>Invoice[]</code></td>
+              <td>9 records</td>
+              <td><code>INV-4098</code> to <code>INV-4122</code></td>
+              <td>Receivables, multi-payment receipts, and verbal payment promises</td>
+            </tr>
+            <tr>
+              <td><code>initialSecurityDeposits</code></td>
+              <td><code>SecurityDepositRecord[]</code></td>
+              <td>4 records</td>
+              <td><code>DEP-01</code> to <code>DEP-04</code></td>
+              <td>Customer security deposit funds held in segregated trust vault</td>
+            </tr>
+            <tr>
+              <td><code>initialDamageReports</code></td>
+              <td><code>DamageReport[]</code></td>
+              <td>3 records</td>
+              <td><code>DMG-0418</code> to <code>DMG-0420</code></td>
+              <td>Incident documentation with photos, severity, and customer disputes</td>
+            </tr>
+            <tr>
+              <td><code>initialWorkOrders</code></td>
+              <td><code>RepairWorkOrder[]</code></td>
+              <td>3 records</td>
+              <td><code>WO-0376</code> to <code>WO-0385</code></td>
+              <td>Workshop repair orders, technician assignments, and labor/parts costs</td>
+            </tr>
+            <tr>
+              <td><code>initialStockMovements</code></td>
+              <td><code>StockMovement[]</code></td>
+              <td>6 records</td>
+              <td><code>MOV-001</code> to <code>MOV-006</code></td>
+              <td>Physical stock transfers, issues, receipts, and fulfillment write-offs</td>
+            </tr>
+            <tr>
+              <td><code>initialAuditLogs</code></td>
+              <td><code>AuditLog[]</code></td>
+              <td>8 records</td>
+              <td><code>AUD-1001</code> to <code>AUD-1008</code></td>
+              <td>Immutable before/after state audit logs with user timestamps</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Core Entity Data Structures -->
+    <section class="content-card">
+      <div class="content-card-header">
+        <div>
+          <h2>Core Entity Interface Specifications</h2>
+          <p>Key TypeScript domain schemas defined in src/types/index.ts</p>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 1.5rem;">
+        
+        <div>
+          <h3 style="font-size: 1rem; font-weight: 700; color: var(--primary-deep); margin-bottom: 0.5rem;">
+            1. Master Material Schema (Material)
+          </h3>
+          <div class="code-block" style="font-size: 0.775rem;">
+export interface Material {
+  id: string; // MAT-2025-XX
+  code: string; // SKU or Barcode
+  name: string;
+  category: "Seating" | "Tables" | "Lighting" | "Audio & Sound" | ...;
+  brand: string;
+  model: string;
+  unitOfMeasure: "pcs" | "sets" | "meters" | "pairs";
+  isIndividuallyTracked: boolean;
+  trackedItems?: IndividuallyTrackedItem[];
+  warehouse: string;
+  storageLocation: string; // Rack / Bay
+  purchaseDate: string;
+  purchaseCost: number;
+  supplierId: string;
+  supplierName: string;
+  warrantyInfo: string;
+  sellingPrice: number;
+  rentalPriceDaily: number;
+  rentalPriceWeekly: number;
+  priceHistory?: PriceHistoryRecord[];
+  replacementValue: number;
+  minimumStock: number;
+  lowStockThreshold: number;
+  // --- Inventory Operational Quantities ---
+  totalOwned: number;
+  physicallyAvailable: number;
+  reserved: number;
+  rentedOut: number;
+  awaitingInspection: number;
+  underRepair: number;
+  retiredQuantity: number;
+  physicalCondition: MaterialCondition;
+  operationalStatus: MaterialOperationalStatus;
+  imageUrl: string;
+  isArchived: boolean;
+}
+          </div>
+        </div>
+
+        <div>
+          <h3 style="font-size: 1rem; font-weight: 700; color: var(--primary-deep); margin-bottom: 0.5rem;">
+            2. Individually Tracked Asset Unit (IndividuallyTrackedItem)
+          </h3>
+          <div class="code-block" style="font-size: 0.775rem;">
+export interface IndividuallyTrackedItem {
+  id?: string; // UNIT-MAT-XXX-001
+  serialNumber: string; // e.g. CH-PAR-003
+  barcode: string; // e.g. BC-9083
+  unitTag?: string;
+  condition: MaterialCondition; // New | Excellent | Good | Fair | Damaged | Beyond Repair
+  operationalStatus: MaterialOperationalStatus; // Available | Rented | Reserved | Inspection Hold | Under Repair | Retired
+  currentLocation: string;
+  currentRentalId?: string; // Links to active reservation
+  currentCustomerName?: string;
+  rentalCount?: number;
+  lastRentedDate?: string;
+  lastInspectionDate?: string;
+  acquisitionDate?: string;
+  notes?: string;
+}
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Calculation Engines & Mathematical Formulas -->
+    <section class="content-card">
+      <div class="content-card-header">
+        <div>
+          <h2>Mathematical Formulations &amp; Inventory Algorithms</h2>
+          <p>Exact equations and logic trees verified within the source code</p>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+        
+        <!-- Formula 1: Availability & Collision -->
+        <div class="detail-box">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.5rem;">
+            <h4 style="border-bottom: none; margin: 0; padding: 0;">1. Availability Collision Engine (checkMaterialAvailability)</h4>
+            <span class="code-pill">src/context/AppContext.tsx (Lines 354–401)</span>
+          </div>
+          <p style="font-size: 0.85rem; color: #475569; line-height: 1.6; margin-bottom: 0.75rem;">
+            Calculates whether a requested quantity of equipment can be safely reserved across a specific date window <code>[reqStart, reqEnd]</code>:
+          </p>
+          <div class="code-block" style="font-size: 0.8rem; margin: 0.5rem 0;">
+// Step 1: Base Serviceable Stock (excludes units undergoing repairs or retired)
+serviceableStock = totalOwned - underRepair - awaitingInspection - retiredQuantity;
+
+// Step 2: Date Overlap Condition
+hasOverlap = (reqStart <= rental.expectedReturnDate) && (reqEnd >= rental.startDate);
+
+// Step 3: Peak Reserved Calculation across overlapping bookings
+peakReservedInWindow = sum(overlappingActiveAndConfirmedRentals.materialQuantity);
+
+// Step 4: True Max Available Stock
+maxAvailable = max(0, serviceableStock - peakReservedInWindow);
+
+// Step 5: Collision Determination
+isAvailable = maxAvailable >= requestedQuantity;
+          </div>
+        </div>
+
+        <!-- Formula 2: Gross Profit -->
+        <div class="detail-box">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.5rem;">
+            <h4 style="border-bottom: none; margin: 0; padding: 0;">2. Direct Sales Gross Profit Formulation</h4>
+            <span class="code-pill">src/components/sales/SalesOrderModal.tsx (Lines 74–95)</span>
+          </div>
+          <p style="font-size: 0.85rem; color: #475569; line-height: 1.6; margin-bottom: 0.75rem;">
+            Calculates gross commercial profit by comparing unit selling prices against catalog historical acquisition costs:
+          </p>
+          <div class="code-block" style="font-size: 0.8rem; margin: 0.5rem 0;">
+lineItemGrossProfit = (item.unitPrice - item.purchaseCost) * item.quantity;
+subtotal = sum(item.unitPrice * item.quantity);
+totalTax = (subtotal - discount) * 0.085; // Standard 8.5% VAT
+totalAmount = (subtotal - discount) + totalTax;
+accumulatedGrossProfit = sum(lineItemGrossProfit) - discount;
+grossMarginPercentage = (accumulatedGrossProfit / totalAmount) * 100;
+          </div>
+        </div>
+
+        <!-- Formula 3: Security Deposit Liability -->
+        <div class="detail-box">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.5rem;">
+            <h4 style="border-bottom: none; margin: 0; padding: 0;">3. Security Deposit Liability Trust Equation</h4>
+            <span class="code-pill">src/context/AppContext.tsx (Lines 1230–1265)</span>
+          </div>
+          <p style="font-size: 0.85rem; color: #475569; line-height: 1.6; margin-bottom: 0.75rem;">
+            Guarantees that customer trust deposits remain isolated from recognized operating revenues:
+          </p>
+          <div class="code-block" style="font-size: 0.8rem; margin: 0.5rem 0;">
+remainingLiability = max(0, receivedAmount - deductedAmount - refundedAmount);
+
+// Status Transition Logic:
+if (remainingLiability === 0 && refundedAmount > 0) status = "Refunded";
+else if (remainingLiability === 0 && deductedAmount > 0) status = "Deducted";
+else if (deductedAmount > 0 && remainingLiability > 0) status = "Partially Deducted";
+else status = "Held";
+          </div>
+        </div>
+
+        <!-- Formula 4: Financial Analytics ROI -->
+        <div class="detail-box">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.5rem;">
+            <h4 style="border-bottom: none; margin: 0; padding: 0;">4. Equipment Return on Investment (ROI) &amp; Profitability</h4>
+            <span class="code-pill">src/utils/inventoryUtils.ts (Lines 274–360)</span>
+          </div>
+          <p style="font-size: 0.85rem; color: #475569; line-height: 1.6; margin-bottom: 0.75rem;">
+            Calculates asset-level profitability based on actual purchase costs, maintenance work order expenses, and rental income:
+          </p>
+          <div class="code-block" style="font-size: 0.8rem; margin: 0.5rem 0;">
+totalPurchaseCost = material.totalOwned * material.purchaseCost;
+totalMaintenanceCost = sum(workOrders.totalCost matching materialId);
+directRentalRevenue = sum(rentalLines.lineTotal matching materialId);
+totalRentalRevenue = max(directRentalRevenue, historicalBaselineEstimate);
+netProfit = totalRentalRevenue - totalPurchaseCost - totalMaintenanceCost;
+roiPercentage = totalPurchaseCost > 0 ? (netProfit / totalPurchaseCost) * 100 : 0;
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Dashboard Metric Origins Matrix -->
+    <section class="content-card">
+      <div class="content-card-header">
+        <div>
+          <h2>Dashboard Metric Origins Mapping</h2>
+          <p>Traceability matrix linking dashboard cards to exact mock data properties</p>
+        </div>
+      </div>
+
+      <div class="table-container">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Dashboard StatCard</th>
+              <th>Displayed Value</th>
+              <th>Source Mock Collection</th>
+              <th>Evaluation Equation in Code</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Total Inventory</strong></td>
+              <td>Count (e.g. 1,420)</td>
+              <td><code>materials[]</code></td>
+              <td><code>materials.reduce((acc, m) =&gt; acc + m.totalOwned, 0)</code></td>
+            </tr>
+            <tr>
+              <td><strong>Available Stock</strong></td>
+              <td>Count (e.g. 890)</td>
+              <td><code>materials[]</code></td>
+              <td><code>materials.reduce((acc, m) =&gt; acc + m.physicallyAvailable, 0)</code></td>
+            </tr>
+            <tr>
+              <td><strong>Currently Rented</strong></td>
+              <td>Count (e.g. 410)</td>
+              <td><code>materials[]</code></td>
+              <td><code>materials.reduce((acc, m) =&gt; acc + m.rentedOut, 0)</code></td>
+            </tr>
+            <tr>
+              <td><strong>Overdue Rentals</strong></td>
+              <td>Count (e.g. 2)</td>
+              <td><code>rentals[]</code></td>
+              <td><code>rentals.filter(r =&gt; r.isOverdue || r.status === 'Overdue').length</code></td>
+            </tr>
+            <tr>
+              <td><strong>Total Asset Valuation</strong></td>
+              <td>Currency ($890,400)</td>
+              <td><code>materials[]</code></td>
+              <td><code>materials.reduce((acc, m) =&gt; acc + (m.totalOwned * m.purchaseCost), 0)</code></td>
+            </tr>
+            <tr>
+              <td><strong>Total Rental Revenue</strong></td>
+              <td>Currency ($98,450)</td>
+              <td><code>invoices[]</code></td>
+              <td><code>invoices.filter(i =&gt; i.relatedType === 'Rental').reduce((a, i) =&gt; a + i.amountPaid, 0)</code></td>
+            </tr>
+            <tr>
+              <td><strong>Total Direct Sales</strong></td>
+              <td>Currency ($24,200)</td>
+              <td><code>invoices[]</code></td>
+              <td><code>invoices.filter(i =&gt; i.relatedType === 'Sales').reduce((a, i) =&gt; a + i.amountPaid, 0)</code></td>
+            </tr>
+            <tr>
+              <td><strong>Outstanding Receivables</strong></td>
+              <td>Currency ($18,650)</td>
+              <td><code>invoices[]</code></td>
+              <td><code>invoices.reduce((acc, i) =&gt; acc + i.outstandingBalance, 0)</code></td>
+            </tr>
+            <tr>
+              <td><strong>Security Deposit Liability</strong></td>
+              <td>Currency ($14,500)</td>
+              <td><code>securityDeposits[]</code></td>
+              <td><code>securityDeposits.reduce((acc, d) =&gt; acc + d.remainingLiability, 0)</code></td>
+            </tr>
+            <tr>
+              <td><strong>Maintenance Expense</strong></td>
+              <td>Currency ($12,480)</td>
+              <td><code>workOrders[]</code></td>
+              <td><code>workOrders.reduce((acc, w) =&gt; acc + w.totalCost, 0)</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Document Footer -->
+  <footer class="doc-footer">
+    <div class="doc-footer-inner">
+      <div>
+        <strong style="color: #ffffff; display: block; font-size: 1rem;">Stock Management System UI Specification</strong>
+        <span>Senior Business Analyst &amp; Software Architect Technical Report · Event Operations Suite</span>
+      </div>
+      <div>
+        <span style="font-family: var(--font-mono); font-size: 0.75rem; color: #94a3b8;">Frontend Stack: React 19 · Vite 8 · Tailwind v4 · TypeScript 5.7</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

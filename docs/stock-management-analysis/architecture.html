@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Frontend Architecture & Module Dependencies — Stock Management System</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Navigation Header -->
+  <header class="doc-header">
+    <div class="doc-header-content">
+      <a href="index.html" class="doc-brand">
+        <span class="doc-brand-badge">Doqa Suite</span>
+        <div>
+          <span class="doc-brand-title">Stock Management System</span>
+          <span class="doc-brand-subtitle">Frontend Architecture & UI Analysis</span>
+        </div>
+      </a>
+      <nav class="doc-nav">
+        <a href="index.html" class="doc-nav-link">Overview</a>
+        <a href="modules.html" class="doc-nav-link">Module Directory</a>
+        <a href="module-details.html" class="doc-nav-link">Module Details</a>
+        <a href="workflows.html" class="doc-nav-link">Workflows</a>
+        <a href="architecture.html" class="doc-nav-link active">Architecture</a>
+        <a href="data-analysis.html" class="doc-nav-link">Data & Logic</a>
+        <a href="reports-and-rules.html" class="doc-nav-link">Reports & Rules</a>
+        <a href="limitations.html" class="doc-nav-link">Limitations & Future</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="doc-container">
+
+    <!-- Page Hero -->
+    <section class="page-hero">
+      <span class="page-hero-tag">Chapter 4 · Technical Architecture</span>
+      <h1>Frontend Architecture &amp; Module Relationship Map</h1>
+      <p>
+        In-depth technical architecture analysis of the application. Covers React component hierarchy,
+        Context API state management, shared design systems, unmounted module discovery, and inter-module dependencies.
+      </p>
+    </section>
+
+    <!-- Visual Module Relationship Map (Inline SVG) -->
+    <section class="content-card">
+      <div class="content-card-header">
+        <div>
+          <h2>End-to-End Module Relationship &amp; Data Flow Map</h2>
+          <p>Visual map illustrating data dependencies, inventory mutations, and financial connections</p>
+        </div>
+        <span class="badge badge-green">Architectural Synthesis</span>
+      </div>
+
+      <div class="diagram-wrapper">
+        <svg viewBox="0 0 1000 620" width="100%" height="auto" style="max-width: 960px; font-family: var(--font-sans);">
+          <defs>
+            <linearGradient id="headerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#123d32" />
+              <stop offset="100%" stop-color="#064e3b" />
+            </linearGradient>
+            <marker id="arrowHead" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L8,3 z" fill="#123d32" />
+            </marker>
+            <marker id="goldHead" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L8,3 z" fill="#d97706" />
+            </marker>
+          </defs>
+
+          <!-- Top Row: Suppliers & Customers (External Entities) -->
+          <rect x="50" y="30" width="240" height="70" rx="12" fill="#ffffff" stroke="#123d32" stroke-width="2" />
+          <text x="170" y="58" fill="#123d32" font-size="13" font-weight="800" text-anchor="middle">Suppliers Module</text>
+          <text x="170" y="78" fill="#64748b" font-size="11" text-anchor="middle">Procurement &amp; Vendor Terms</text>
+
+          <rect x="710" y="30" width="240" height="70" rx="12" fill="#ffffff" stroke="#123d32" stroke-width="2" />
+          <text x="830" y="58" fill="#123d32" font-size="13" font-weight="800" text-anchor="middle">Customers &amp; CRM Module</text>
+          <text x="830" y="78" fill="#64748b" font-size="11" text-anchor="middle">360° Profile &amp; Credit Limits</text>
+
+          <!-- Center: Material Registry (The Core Entity) -->
+          <rect x="50" y="170" width="300" height="110" rx="14" fill="url(#headerGrad)" />
+          <text x="200" y="205" fill="#f59e0b" font-size="14" font-weight="800" text-anchor="middle">Material Registry &amp; Catalog</text>
+          <text x="200" y="230" fill="#ffffff" font-size="12" font-weight="600" text-anchor="middle">Levels 1, 2, 3 (Categories &rarr; Models &rarr; Serials)</text>
+          <text x="200" y="255" fill="#a7f3d0" font-size="11" text-anchor="middle">totalOwned · available · reserved · underRepair</text>
+
+          <!-- Center-Right: Rental Operations -->
+          <rect x="440" y="170" width="260" height="110" rx="14" fill="#ffffff" stroke="#123d32" stroke-width="2" />
+          <text x="570" y="205" fill="#123d32" font-size="14" font-weight="800" text-anchor="middle">Rental Operations Module</text>
+          <text x="570" y="230" fill="#d97706" font-size="11" font-weight="700" text-anchor="middle">Collision Availability Engine</text>
+          <text x="570" y="255" fill="#64748b" font-size="10" text-anchor="middle">Draft &rarr; Confirmed &rarr; Active &rarr; Returned</text>
+
+          <!-- Right: Direct Sales -->
+          <rect x="750" y="170" width="200" height="110" rx="14" fill="#ffffff" stroke="#123d32" stroke-width="2" />
+          <text x="850" y="205" fill="#123d32" font-size="14" font-weight="800" text-anchor="middle">Direct Sales Module</text>
+          <text x="850" y="230" fill="#047857" font-size="11" font-weight="700" text-anchor="middle">Gross Margin Formula</text>
+          <text x="850" y="255" fill="#64748b" font-size="10" text-anchor="middle">Permanent Fleet Write-Off</text>
+
+          <!-- Connecting Arrows: Top to Middle -->
+          <line x1="170" y1="100" x2="170" y2="170" stroke="#123d32" stroke-width="2" marker-end="url(#arrowHead)" />
+          <text x="180" y="135" fill="#64748b" font-size="9">Supplies Gear</text>
+
+          <line x1="830" y1="100" x2="830" y2="170" stroke="#123d32" stroke-width="2" marker-end="url(#arrowHead)" />
+          <text x="840" y="135" fill="#64748b" font-size="9">Customer Orders</text>
+
+          <line x1="350" y1="225" x2="440" y2="225" stroke="#123d32" stroke-width="2" marker-end="url(#arrowHead)" />
+          <text x="395" y="215" fill="#64748b" font-size="9" text-anchor="middle">Allocates Stock</text>
+
+          <!-- Row 3: Return Intake & Workshop Maintenance -->
+          <rect x="50" y="340" width="300" height="100" rx="12" fill="#ffffff" stroke="#123d32" stroke-width="2" />
+          <text x="200" y="370" fill="#123d32" font-size="13" font-weight="800" text-anchor="middle">Return Check-In &amp; Intake Dock</text>
+          <text x="200" y="392" fill="#64748b" font-size="10" text-anchor="middle">Segregation: Returned vs Damaged vs Missing</text>
+          <text x="200" y="415" fill="#047857" font-size="10" font-weight="700" text-anchor="middle">Clean Units &rarr; physicallyAvailable &uarr;</text>
+
+          <rect x="440" y="340" width="260" height="100" rx="12" fill="#fff1f2" stroke="#f43f5e" stroke-width="1.5" />
+          <text x="570" y="370" fill="#9f1239" font-size="13" font-weight="800" text-anchor="middle">Maintenance &amp; Workshop Care</text>
+          <text x="570" y="392" fill="#64748b" font-size="10" text-anchor="middle">Damage Reports &amp; Work Orders</text>
+          <text x="570" y="415" fill="#be123c" font-size="10" font-weight="700" text-anchor="middle">Gate: Pass Inspection before Restock</text>
+
+          <!-- Connecting Arrows: Rentals to Returns & Maintenance -->
+          <line x1="570" y1="280" x2="200" y2="340" stroke="#123d32" stroke-width="2" stroke-dasharray="3,3" marker-end="url(#arrowHead)" />
+          <text x="360" y="315" fill="#64748b" font-size="9">Gear Returns</text>
+
+          <line x1="350" y1="390" x2="440" y2="390" stroke="#f43f5e" stroke-width="2" marker-end="url(#arrowHead)" />
+          <text x="395" y="380" fill="#be123c" font-size="9" text-anchor="middle">Damaged</text>
+
+          <!-- Row 4: Billing & Security Deposit Vault -->
+          <rect x="750" y="340" width="200" height="100" rx="12" fill="#fefce8" stroke="#f59e0b" stroke-width="1.5" />
+          <text x="850" y="370" fill="#78350f" font-size="13" font-weight="800" text-anchor="middle">Billing &amp; Deposit Vault</text>
+          <text x="850" y="392" fill="#64748b" font-size="10" text-anchor="middle">Receivables &amp; Partial Payments</text>
+          <text x="850" y="415" fill="#b45309" font-size="10" font-weight="700" text-anchor="middle">Segregated Trust Liability</text>
+
+          <line x1="700" y1="225" x2="750" y2="225" stroke="#123d32" stroke-width="1.5" marker-end="url(#arrowHead)" />
+          <line x1="600" y1="280" x2="770" y2="340" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#goldHead)" />
+          <text x="700" y="305" fill="#b45309" font-size="9">Invoice &amp; Deposit</text>
+
+          <!-- Row 5: Executive Dashboard & Reports (The Consolidators) -->
+          <rect x="50" y="490" width="900" height="90" rx="14" fill="#f0fdf4" stroke="#059669" stroke-width="2" />
+          <text x="500" y="525" fill="#065f46" font-size="14" font-weight="800" text-anchor="middle">EXECUTIVE CONSOLIDATION: DashboardView.tsx &amp; ReportsView.tsx</text>
+          <text x="500" y="550" fill="#047857" font-size="12" text-anchor="middle">Real-time rollups: Total Asset Valuation ($890K), 68.4% Fleet Utilization Rate, P&amp;L Statements, Maintenance Losses</text>
+          <text x="500" y="570" fill="#64748b" font-size="10" text-anchor="middle">Protected by RBAC Role Gatekeeper (Restricts Stock Manager from Financial Views)</text>
+
+          <!-- Connecting Arrows to Bottom -->
+          <line x1="200" y1="440" x2="200" y2="490" stroke="#059669" stroke-width="1.5" marker-end="url(#arrowHead)" />
+          <line x1="570" y1="440" x2="570" y2="490" stroke="#059669" stroke-width="1.5" marker-end="url(#arrowHead)" />
+          <line x1="850" y1="440" x2="850" y2="490" stroke="#059669" stroke-width="1.5" marker-end="url(#arrowHead)" />
+        </svg>
+        <span class="diagram-caption">Figure 4.1: Inter-Module Dependency, Inventory Ingestion &amp; Financial Settlement Topology</span>
+      </div>
+    </section>
+
+    <!-- Component Tree Hierarchy -->
+    <section class="content-card">
+      <div class="content-card-header">
+        <div>
+          <h2>React Component Hierarchy Tree</h2>
+          <p>Structural nesting and view composition originating from src/App.tsx</p>
+        </div>
+      </div>
+
+      <div class="code-block" style="font-size: 0.8125rem; line-height: 1.7;">
+&lt;App&gt; (Mounts AppProvider context)
+  &lt;AppContent&gt; (Controls activeModule state &amp; RBAC route guards)
+    &lt;Sidebar&gt; (Left navigation with badges: low stock &amp; overdue counts)
+    &lt;Topbar&gt; (Global search, role switcher dropdown, notifications badge)
+    &lt;main&gt; (Dynamic View Router based on activeModule)
+      ├── activeModule === "Dashboard"    &rarr; &lt;DashboardView /&gt;
+      ├── activeModule === "Inventory"    &rarr; &lt;InventoryView&gt;
+      │                                       ├── &lt;CategoryBrowser /&gt; (Level 1)
+      │                                       ├── &lt;IndividualUnitsView /&gt; (Level 3)
+      │                                       ├── &lt;MaterialModal /&gt; (Create / Edit)
+      │                                       └── &lt;ModelGroupOverviewModal /&gt; (Analytics &amp; ROI)
+      ├── activeModule === "Rentals"      &rarr; &lt;RentalsView&gt;
+      │                                       ├── &lt;RentalCalendar /&gt;
+      │                                       ├── &lt;RentalReservationModal /&gt;
+      │                                       ├── &lt;RentalExtensionModal /&gt;
+      │                                       ├── &lt;OverdueResolutionModal /&gt;
+      │                                       └── &lt;Drawer&gt; (Contract Details)
+      ├── activeModule === "Customers"    &rarr; &lt;CustomersView&gt;
+      │                                       ├── &lt;CustomerModal /&gt;
+      │                                       └── &lt;CustomerProfileDrawer /&gt; (360° View)
+      ├── activeModule === "Suppliers"    &rarr; &lt;SuppliersView&gt;
+      │                                       └── &lt;SupplierModal /&gt;
+      ├── activeModule === "Sales"        &rarr; &lt;SalesView&gt;
+      │                                       └── &lt;SalesOrderModal /&gt;
+      ├── activeModule === "Billing"      &rarr; &lt;BillingView&gt;
+      │                                       ├── &lt;PaymentModal /&gt;
+      │                                       ├── &lt;CreateInvoiceModal /&gt;
+      │                                       ├── &lt;EditInvoiceModal /&gt;
+      │                                       ├── &lt;CreateDepositModal /&gt;
+      │                                       └── &lt;EditDepositModal /&gt;
+      ├── activeModule === "Maintenance"  &rarr; &lt;MaintenanceView&gt;
+      │                                       ├── &lt;ReturnCheckInModal /&gt;
+      │                                       ├── &lt;DamageReportModal /&gt;
+      │                                       ├── &lt;WorkOrderModal /&gt;
+      │                                       └── &lt;BackToInventoryModal /&gt;
+      ├── activeModule === "Reports"      &rarr; &lt;ReportsView /&gt;
+      └── activeModule === "Users"        &rarr; &lt;UsersRolesView&gt;
+                                              └── &lt;UserModal /&gt;
+    &lt;GlobalModals&gt;
+      ├── &lt;MaterialModal /&gt;
+      └── &lt;RentalReservationModal /&gt;
+    &lt;Toast /&gt; (Real-time feedback popup)
+      </div>
+    </section>
+
+    <!-- Detailed Analysis of Unmounted Components -->
+    <section class="content-card">
+      <div class="content-card-header">
+        <div>
+          <h2>Architectural Discovery: Standalone / Unmounted Components</h2>
+          <p>Fully authored components residing in source code awaiting navigation router integration</p>
+        </div>
+        <span class="badge badge-amber">Codebase Audit</span>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem;">
+        
+        <!-- LogisticsView -->
+        <div class="detail-box" style="border: 1px solid #fde68a; background: #fffdf5;">
+          <h4 style="color: #92400e;">1. LogisticsView.tsx (296 LoC)</h4>
+          <p style="font-size: 0.8125rem; color: #475569; line-height: 1.6; margin-bottom: 0.75rem;">
+            A complete driver routing and delivery task dispatch portal located in <code>src/components/logistics/</code>.
+          </p>
+          <ul style="font-size: 0.775rem; color: #475569; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+            <li><strong>Subcomponents:</strong> <code>DeliveryTaskModal.tsx</code>, <code>ProofOfDeliveryModal.tsx</code>.</li>
+            <li><strong>Driver Portal:</strong> Automatically filters tasks to only show tasks assigned to the currently active driver/courier ID.</li>
+            <li><strong>Electronic POD:</strong> Recipient signature timestamp, photo evidence URL, and transit damage reporting.</li>
+            <li><strong>Context Hook:</strong> Fully wired to <code>deliveryTasks[]</code> and <code>updateDeliveryTaskStatus()</code> in <code>AppContext</code>.</li>
+            <li><strong>Remedy:</strong> Add <code>{ id: "Logistics", label: "Logistics & Dispatch", icon: "truck" }</code> to <code>Sidebar.tsx</code> and route in <code>App.tsx</code>.</li>
+          </ul>
+        </div>
+
+        <!-- SettingsView -->
+        <div class="detail-box" style="border: 1px solid #fde68a; background: #fffdf5;">
+          <h4 style="color: #92400e;">2. SettingsView.tsx (151 LoC)</h4>
+          <p style="font-size: 0.8125rem; color: #475569; line-height: 1.6; margin-bottom: 0.75rem;">
+            A system configuration console located in <code>src/components/admin/</code>.
+          </p>
+          <ul style="font-size: 0.775rem; color: #475569; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+            <li><strong>Policy Sliders:</strong> Grace period hours before overdue fee penalty (default 2 hrs).</li>
+            <li><strong>VAT Rate Input:</strong> Default sales &amp; rental tax rate (8.5%).</li>
+            <li><strong>Branch Management:</strong> Central Warehouse, East Branch Depot, North Hub Staging.</li>
+            <li><strong>Deposit Policies:</strong> Retention rules until return check-in signed.</li>
+            <li><strong>Remedy:</strong> Mount under "Administration" in <code>Sidebar.tsx</code>.</li>
+          </ul>
+        </div>
+
+        <!-- AuditLogView -->
+        <div class="detail-box" style="border: 1px solid #fde68a; background: #fffdf5;">
+          <h4 style="color: #92400e;">3. AuditLogView.tsx (149 LoC)</h4>
+          <p style="font-size: 0.8125rem; color: #475569; line-height: 1.6; margin-bottom: 0.75rem;">
+            Security compliance and transaction history console located in <code>src/components/admin/</code>.
+          </p>
+          <ul style="font-size: 0.775rem; color: #475569; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+            <li><strong>Underlying Engine Active:</strong> <code>logAudit()</code> actively generates records on every action in <code>AppContext</code>.</li>
+            <li><strong>Filters:</strong> Search by user, action, record ID, or filter by business module.</li>
+            <li><strong>Retention Policy:</strong> 7-year immutable audit trail banner.</li>
+            <li><strong>Remedy:</strong> Mount as a tab in <code>UsersRolesView.tsx</code> or standalone sidebar item.</li>
+          </ul>
+        </div>
+
+        <!-- CustomersSuppliersView -->
+        <div class="detail-box" style="border: 1px solid #cbd5e1; background: #f8fafc;">
+          <h4 style="color: #334155;">4. CustomersSuppliersView.tsx (364 LoC)</h4>
+          <p style="font-size: 0.8125rem; color: #475569; line-height: 1.6; margin-bottom: 0.75rem;">
+            An earlier consolidated prototype located in <code>src/components/customers/</code>.
+          </p>
+          <ul style="font-size: 0.775rem; color: #475569; line-height: 1.6; list-style: square; padding-left: 1.25rem;">
+            <li>Combined customers and suppliers into a single tabbed screen.</li>
+            <li><strong>Architectural Evolution:</strong> Was subsequently split into dedicated <code>CustomersView.tsx</code> and <code>SuppliersView.tsx</code>.</li>
+            <li><strong>Status:</strong> Deprecated in favor of the specialized standalone views; can be safely retired.</li>
+          </ul>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Document Footer -->
+  <footer class="doc-footer">
+    <div class="doc-footer-inner">
+      <div>
+        <strong style="color: #ffffff; display: block; font-size: 1rem;">Stock Management System UI Specification</strong>
+        <span>Senior Business Analyst &amp; Software Architect Technical Report · Event Operations Suite</span>
+      </div>
+      <div>
+        <span style="font-family: var(--font-mono); font-size: 0.75rem; color: #94a3b8;">Frontend Stack: React 19 · Vite 8 · Tailwind v4 · TypeScript 5.7</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

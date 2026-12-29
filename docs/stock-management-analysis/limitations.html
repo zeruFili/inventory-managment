@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Limitations & Future Backend Integration — Stock Management System</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Navigation Header -->
+  <header class="doc-header">
+    <div class="doc-header-content">
+      <a href="index.html" class="doc-brand">
+        <span class="doc-brand-badge">Doqa Suite</span>
+        <div>
+          <span class="doc-brand-title">Stock Management System</span>
+          <span class="doc-brand-subtitle">Frontend Architecture & UI Analysis</span>
+        </div>
+      </a>
+      <nav class="doc-nav">
+        <a href="index.html" class="doc-nav-link">Overview</a>
+        <a href="modules.html" class="doc-nav-link">Module Directory</a>
+        <a href="module-details.html" class="doc-nav-link">Module Details</a>
+        <a href="workflows.html" class="doc-nav-link">Workflows</a>
+        <a href="architecture.html" class="doc-nav-link">Architecture</a>
+        <a href="data-analysis.html" class="doc-nav-link">Data & Logic</a>
+        <a href="reports-and-rules.html" class="doc-nav-link">Reports & Rules</a>
+        <a href="limitations.html" class="doc-nav-link active">Limitations & Future</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="doc-container">
+
+    <!-- Page Hero -->
+    <section class="page-hero">
+      <span class="page-hero-tag">Chapter 7 · Technical Boundaries &amp; Roadmap</span>
+      <h1>System Limitations, Inconsistencies &amp; Backend Roadmap</h1>
+      <p>
+        Objective evaluation of current architectural boundaries, client-side persistence limits,
+        mock dataset observations, and architectural specifications for future production backend integration.
+      </p>
+    </section>
+
+    <!-- Current Architectural Boundary -->
+    <section class="content-card">
+      <div class="content-card-header">
+        <div>
+          <h2>Architectural Scope: Frontend Client-Side Prototype</h2>
+          <p>Contextualizing the design boundaries of the current implementation</p>
+        </div>
+        <span class="badge badge-blue">Architectural Boundary</span>
+      </div>
+
+      <div class="callout callout-info">
+        <div class="callout-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          Important Context: Non-Defect Architecture Boundary
+        </div>
+        <p>
+          The absence of a persistent database, live REST/GraphQL network layer, or cloud storage is <strong>not a defect</strong> in this project. The application was intentionally designed as a comprehensive frontend UI and workflow prototype. All state updates, stock quantity transitions, availability calculations, and audit logs function completely and accurately in memory during a session.
+        </p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; margin-top: 1rem;">
+        <div class="detail-box">
+          <h4>1. In-Memory Volatility Boundary</h4>
+          <p style="font-size: 0.8125rem; color: #475569; line-height: 1.6;">
+            All mutations (creating materials, booking rentals, check-ins, payments) reside in React memory managed by <code>AppContext.tsx</code>. Refreshing the browser resets the application back to the hardcoded baseline in <code>src/data/mockData.ts</code>.
+          </p>
+        </div>
+
+        <div class="detail-box">
+          <h4>2. Simulated Client-Side Operations</h4>
+          <p style="font-size: 0.8125rem; color: #475569; line-height: 1.6;">
+            Operations such as CSV/PDF report downloads, contract printing, image uploads, and barcode scanning are simulated via UI feedback toasts rather than streaming binary data or interfacing with hardware devices.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Codebase Inconsistencies & Observations -->
+    <section class="content-card">
+      <div class="content-card-header">
+        <div>
+          <h2>Codebase Inconsistencies &amp; Verification Observations</h2>
+          <p>Specific findings identified during rigorous source code inspection</p>
+        </div>
+        <span class="badge badge-amber">Code Audit Findings</span>
+      </div>
+
+      <div class="table-container">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Finding Category</th>
+              <th>Specific Code Observation</th>
+              <th>Impact on User Experience</th>
+              <th>Recommended Architectural Solution</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Unmounted Modules</strong></td>
+              <td><code>LogisticsView.tsx</code>, <code>SettingsView.tsx</code>, and <code>AuditLogView.tsx</code> are fully authored in <code>src/components/</code> but omitted from <code>Sidebar.tsx</code> and <code>App.tsx</code>.</td>
+              <td>Users cannot access the driver dispatch console, system configuration policies, or audit history view through the UI.</td>
+              <td>Add navigation links to <code>Sidebar.tsx</code> and map them to their components in <code>App.tsx</code>.</td>
+            </tr>
+            <tr>
+              <td><strong>Baseline Date Discrepancy</strong></td>
+              <td>Mock dataset entries use June 2025 dates (e.g. <code>2025-06-18</code>), while newly created records use <code>new Date().toISOString()</code> (current real-world date).</td>
+              <td>Newly created rentals or invoices appear chronologically separated from the baseline mock data when sorted by date.</td>
+              <td>Implement a global date provider with a fixed simulated epoch or offset synchronization for demo environments.</td>
+            </tr>
+            <tr>
+              <td><strong>Role Switcher vs Authentication</strong></td>
+              <td>The Topbar dropdown enables instant persona assumption between 6 roles without password or session checks.</td>
+              <td>Ideal for frontend evaluation; insecure for production deployment.</td>
+              <td>Replace with OAuth2 / JWT authentication with secure HttpOnly cookie sessions.</td>
+            </tr>
+            <tr>
+              <td><strong>Barcode Scanner Hardware</strong></td>
+              <td>Unit tables display barcode strings (e.g. <code>BC-9081</code>) with copy buttons, but lack camera or HID barcode reader listeners.</td>
+              <td>Warehouse staff must manually type or copy-paste identifiers.</td>
+              <td>Integrate HTML5 Camera Barcode Scanner (ZXing / QuaggaJS) or WebUSB HID scanner listeners.</td>
+            </tr>
+            <tr>
+              <td><strong>Photo Evidence Storage</strong></td>
+              <td>Damage reports and Proof-of-Delivery modals reference static Unsplash image URLs or mock strings.</td>
+              <td>Users cannot upload actual warehouse camera photos of broken equipment.</td>
+              <td>Implement multipart file upload hooked to AWS S3, Google Cloud Storage, or Cloudinary.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Future Production Backend Integration Blueprint -->
+    <section class="content-card">
+      <div class="content-card-header">
+        <div>
+          <h2>Future Production Backend Integration Blueprint</h2>
+          <p>Database schema, API architecture, concurrency locks, and third-party integrations</p>
+        </div>
+        <span class="badge badge-green">Production Roadmap</span>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+        
+        <!-- Relational Database Schema -->
+        <div class="detail-box">
+          <h4>1. Relational Database Schema (PostgreSQL Recommended)</h4>
+          <p style="font-size: 0.8125rem; color: #475569; line-height: 1.6; margin-bottom: 0.75rem;">
+            To support relational integrity, transaction atomicity, and audit compliance, the following tables should be provisioned:
+          </p>
+          <div class="code-block" style="font-size: 0.775rem;">
+-- Master Catalog Table
+CREATE TABLE materials (
+    id VARCHAR(50) PRIMARY KEY, -- MAT-2025-XX
+    sku_code VARCHAR(100) UNIQUE NOT NULL,
+    name VARCHAR(255) NOT NULL,
+    category VARCHAR(50) NOT NULL,
+    brand VARCHAR(100),
+    model VARCHAR(100),
+    total_owned INT NOT NULL DEFAULT 0,
+    physically_available INT NOT NULL DEFAULT 0,
+    reserved INT NOT NULL DEFAULT 0,
+    rented_out INT NOT NULL DEFAULT 0,
+    under_repair INT NOT NULL DEFAULT 0,
+    low_stock_threshold INT NOT NULL DEFAULT 10,
+    purchase_cost NUMERIC(10,2) NOT NULL,
+    rental_daily_rate NUMERIC(10,2) NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Serialized Asset Units
+CREATE TABLE inventory_units (
+    id VARCHAR(50) PRIMARY KEY,
+    material_id VARCHAR(50) REFERENCES materials(id),
+    serial_number VARCHAR(100) UNIQUE NOT NULL,
+    barcode VARCHAR(100) UNIQUE NOT NULL,
+    condition VARCHAR(50) NOT NULL DEFAULT 'Excellent',
+    operational_status VARCHAR(50) NOT NULL DEFAULT 'Available',
+    warehouse_bay VARCHAR(100)
+);
+
+-- Rental Contracts & Line Items
+CREATE TABLE rental_reservations (
+    id VARCHAR(50) PRIMARY KEY, -- RNT-XXXX
+    customer_id VARCHAR(50) NOT NULL,
+    start_date TIMESTAMP WITH TIME ZONE NOT NULL,
+    expected_return_date TIMESTAMP WITH TIME ZONE NOT NULL,
+    actual_return_date TIMESTAMP WITH TIME ZONE,
+    status VARCHAR(50) NOT NULL DEFAULT 'Confirmed',
+    total_cost NUMERIC(10,2) NOT NULL,
+    deposit_held NUMERIC(10,2) NOT NULL DEFAULT 0
+);
+
+CREATE TABLE rental_lines (
+    id SERIAL PRIMARY KEY,
+    rental_id VARCHAR(50) REFERENCES rental_reservations(id),
+    material_id VARCHAR(50) REFERENCES materials(id),
+    quantity INT NOT NULL,
+    daily_rate NUMERIC(10,2) NOT NULL,
+    returned_quantity INT NOT NULL DEFAULT 0,
+    damaged_quantity INT NOT NULL DEFAULT 0,
+    missing_quantity INT NOT NULL DEFAULT 0
+);
+          </div>
+        </div>
+
+        <!-- RESTful / GraphQL API Endpoints -->
+        <div class="detail-box">
+          <h4>2. Core RESTful API Endpoints Blueprint</h4>
+          <div class="table-container" style="margin-top: 0.5rem;">
+            <table class="doc-table">
+              <thead>
+                <tr>
+                  <th>Method</th>
+                  <th>Endpoint Path</th>
+                  <th>Controller Action</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>GET</code></td>
+                  <td><code>/api/v1/materials/availability</code></td>
+                  <td><code>checkAvailability(id, start, end, qty)</code></td>
+                  <td>Executes server-side collision check with database row lock</td>
+                </tr>
+                <tr>
+                  <td><code>POST</code></td>
+                  <td><code>/api/v1/rentals</code></td>
+                  <td><code>createReservation(payload)</code></td>
+                  <td>Atomic transaction: reserves stock, creates invoice, opens deposit vault</td>
+                </tr>
+                <tr>
+                  <td><code>POST</code></td>
+                  <td><code>/api/v1/rentals/{id}/dispatch</code></td>
+                  <td><code>dispatchRental(id)</code></td>
+                  <td>Transitions inventory from reserved to rentedOut</td>
+                </tr>
+                <tr>
+                  <td><code>POST</code></td>
+                  <td><code>/api/v1/rentals/{id}/return-checkin</code></td>
+                  <td><code>processReturnCheckIn(id, items[])</code></td>
+                  <td>Processes intake checklist; updates safe, repair, and write-off counts</td>
+                </tr>
+                <tr>
+                  <td><code>POST</code></td>
+                  <td><code>/api/v1/work-orders/{id}/certify</code></td>
+                  <td><code>completeWorkOrder(id, passed)</code></td>
+                  <td>Enforces inspection gate; releases repaired item to available stock</td>
+                </tr>
+                <tr>
+                  <td><code>POST</code></td>
+                  <td><code>/api/v1/billing/invoices/{id}/payments</code></td>
+                  <td><code>recordPayment(id, amount, method)</code></td>
+                  <td>Records receipt, updates outstanding balance and payment status</td>
+                </tr>
+                <tr>
+                  <td><code>POST</code></td>
+                  <td><code>/api/v1/billing/deposits/{id}/deduct</code></td>
+                  <td><code>deductDeposit(id, amount, reason)</code></td>
+                  <td>Forfeits trust deposit to offset equipment damage replacement costs</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Concurrency & Locking Strategy -->
+        <div class="detail-box">
+          <h4>3. Real-Time Concurrency &amp; Race Condition Prevention</h4>
+          <p style="font-size: 0.8125rem; color: #475569; line-height: 1.6;">
+            In a multi-user environment where multiple sales reps book gear simultaneously, a critical risk is <strong>double-booking</strong> (e.g. two reps booking the last 20 audio monitors at the exact same second).
+            <br><br>
+            <strong>Recommended Solution:</strong> Implement PostgreSQL Pessimistic Row-Level Locking (<code>SELECT ... FOR UPDATE</code>) or an ephemeral Redis distributed lock (Redlock) during the <code>createReservation</code> transaction.
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Document Footer -->
+  <footer class="doc-footer">
+    <div class="doc-footer-inner">
+      <div>
+        <strong style="color: #ffffff; display: block; font-size: 1rem;">Stock Management System UI Specification</strong>
+        <span>Senior Business Analyst &amp; Software Architect Technical Report · Event Operations Suite</span>
+      </div>
+      <div>
+        <span style="font-family: var(--font-mono); font-size: 0.75rem; color: #94a3b8;">Frontend Stack: React 19 · Vite 8 · Tailwind v4 · TypeScript 5.7</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
