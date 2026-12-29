@@ -221,7 +221,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     recordId: string,
     recordDescription: string,
     previousValue?: string,
-    newValue?: string
+    newValue?: string,
+    extra?: { categoryName?: string; affectedMaterials?: string[] }
   ) => {
     const newLog: AuditLog = {
       id: `AUD-${Date.now().toString().slice(-4)}`,
@@ -234,6 +235,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       recordDescription,
       previousValue,
       newValue,
+      categoryName: extra?.categoryName,
+      affectedMaterials: extra?.affectedMaterials,
     };
     setAuditLogs((prev) => [newLog, ...prev]);
   };
@@ -459,6 +462,9 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   };
 
   // Category Management
+  const formatCategorySnapshot = (name: string, description: string) =>
+    `Name: ${name} | Description: ${description || "—"}`;
+
   const addCategory = (data: { name: string; description?: string }): MaterialCategory | null => {
     if (!can("manage_categories")) {
       showToast("Only administrators and general management can manage categories.", "error");
@@ -489,7 +495,15 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     };
 
     setCategories((prev) => [...prev, newCategory]);
-    logAudit("CREATE_CATEGORY", "Inventory", newCategory.id, `Created material category: ${newCategory.name}`);
+    logAudit(
+      "CREATE_CATEGORY",
+      "Inventory",
+      newCategory.id,
+      `Created material category: ${newCategory.name}`,
+      undefined,
+      formatCategorySnapshot(newCategory.name, newCategory.description),
+      { categoryName: newCategory.name }
+    );
     showToast(`Category "${newCategory.name}" created.`);
     return newCategory;
   };
@@ -529,6 +543,13 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     const nextDescription =
       updates.description !== undefined ? updates.description.trim() : target.description;
     const renamed = nextName !== target.name;
+    const descriptionChanged = nextDescription !== target.description;
+    const changedFields: string[] = [];
+    if (renamed) changedFields.push("name");
+    if (descriptionChanged) changedFields.push("description");
+    const renamedMaterialNames = renamed
+      ? materials.filter((m) => m.category === target.name).map((m) => m.name)
+      : [];
     const timestamp = new Date().toISOString().replace("T", " ").slice(0, 16);
 
     setCategories((prev) =>
@@ -576,9 +597,16 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       "UPDATE_CATEGORY",
       "Inventory",
       categoryId,
-      `Updated category "${target.name}"${renamed ? ` to "${nextName}"` : ""}`,
-      renamed ? target.name : undefined,
-      renamed ? nextName : undefined
+      `Updated category "${target.name}"${
+        changedFields.length > 0 ? ` (${changedFields.join(", ")})` : ""
+      }${renamed ? `; renamed to "${nextName}"` : ""}`,
+      formatCategorySnapshot(target.name, target.description),
+      formatCategorySnapshot(nextName, nextDescription),
+      {
+        categoryName: nextName,
+        affectedMaterials:
+          renamedMaterialNames.length > 0 ? renamedMaterialNames : undefined,
+      }
     );
     showToast(`Category "${nextName}" updated.`);
     return true;
@@ -637,7 +665,18 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         affected.length > 0
           ? `; moved ${affected.length} material(s) to "${fallbackName}"`
           : ""
-      }`
+      }`,
+      formatCategorySnapshot(target.name, target.description),
+      `Deleted${
+        affected.length > 0
+          ? ` | ${affected.length} material(s) moved to ${fallbackName}`
+          : ""
+      }`,
+      {
+        categoryName: target.name,
+        affectedMaterials:
+          affected.length > 0 ? affected.map((m) => m.name) : undefined,
+      }
     );
     showToast(
       `Category "${target.name}" deleted${
@@ -688,13 +727,22 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       .map((m) => m.name)
       .join(", ");
     const extraCount = toMove.length - 5;
+    const previousAssignments = toMove
+      .map((m) => `${m.name}: ${m.category}`)
+      .join(" | ");
     logAudit(
       "ASSIGN_MATERIALS_TO_CATEGORY",
       "Inventory",
       targetCategory.id,
       `Assigned ${toMove.length} material(s) to category "${categoryName}": ${movedNames}${
         extraCount > 0 ? ` +${extraCount} more` : ""
-      }`
+      }`,
+      previousAssignments,
+      `Category: ${categoryName}`,
+      {
+        categoryName,
+        affectedMaterials: toMove.map((m) => m.name),
+      }
     );
     showToast(`Added ${toMove.length} material(s) to "${categoryName}".`);
     return toMove.length;
@@ -735,8 +783,12 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       "Inventory",
       materialId,
       `Removed ${mat.name} from category "${mat.category}" (moved to "${fallbackName}")`,
-      mat.category,
-      fallbackName
+      `Category: ${mat.category}`,
+      `Category: ${fallbackName}`,
+      {
+        categoryName: mat.category,
+        affectedMaterials: [mat.name],
+      }
     );
     showToast(`${mat.name} moved to ${fallbackName}.`);
     return true;

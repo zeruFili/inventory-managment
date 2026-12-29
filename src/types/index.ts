@@ -432,4 +432,6 @@ export interface AuditLog {
   recordDescription: string;
   previousValue?: string;
   newValue?: string;
+  categoryName?: string;
+  affectedMaterials?: string[];
 }

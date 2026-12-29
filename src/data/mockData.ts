@@ -3905,6 +3905,50 @@ export const initialStockMovements: StockMovement[] = [
 
 export const initialAuditLogs: AuditLog[] = [
   {
+    id: "AUD-1005",
+    timestamp: "2025-06-18 10:05:00",
+    user: "Elena Rostova",
+    userRole: "general_management",
+    action: "UPDATE_CATEGORY",
+    module: "Inventory",
+    recordId: "CAT-03",
+    recordDescription: 'Updated category "Lighting" (description)',
+    previousValue:
+      "Name: Lighting | Description: Wireless battery uplights, moving head beams, and low-fog machines.",
+    newValue:
+      "Name: Lighting | Description: Wireless battery uplights, moving head beams, festoon bistro strings, and low-fog machines.",
+    categoryName: "Lighting",
+  },
+  {
+    id: "AUD-1006",
+    timestamp: "2025-06-17 15:40:00",
+    user: "Jordan Miller",
+    userRole: "admin",
+    action: "ASSIGN_MATERIALS_TO_CATEGORY",
+    module: "Inventory",
+    recordId: "CAT-01",
+    recordDescription:
+      'Assigned 2 material(s) to category "Seating": Rustic Cross Back Chair, Folding Banquet Round Table (72in)',
+    previousValue:
+      "Rustic Cross Back Chair: Uncategorized | Folding Banquet Round Table (72in): Uncategorized",
+    newValue: "Category: Seating",
+    categoryName: "Seating",
+    affectedMaterials: ["Rustic Cross Back Chair", "Folding Banquet Round Table (72in)"],
+  },
+  {
+    id: "AUD-1007",
+    timestamp: "2025-06-16 09:30:00",
+    user: "Jordan Miller",
+    userRole: "admin",
+    action: "CREATE_CATEGORY",
+    module: "Inventory",
+    recordId: "CAT-10",
+    recordDescription: "Created material category: Decor & Drapery",
+    newValue:
+      "Name: Decor & Drapery | Description: Pipe & drape velvet backdrops, floral arches, VIP red carpets, dance floors, and 360 booths.",
+    categoryName: "Decor & Drapery",
+  },
+  {
     id: "AUD-1001",
     timestamp: "2025-06-18 14:20:10",
     user: "Jordan Miller",

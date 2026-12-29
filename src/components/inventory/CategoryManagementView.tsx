@@ -1,12 +1,59 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Material, MaterialCategory, MaterialCondition } from "../../types";
+import { AuditLog, Material, MaterialCategory, MaterialCondition } from "../../types";
 import { useApp } from "../../context/AppContext";
-import Icon from "../common/Icons";
+import Icon, { IconName } from "../common/Icons";
 import Badge from "../common/Badge";
 import Modal from "../common/Modal";
 import CategoryModal from "./CategoryModal";
 import AddMaterialsToCategoryModal from "./AddMaterialsToCategoryModal";
 import MaterialModal from "./MaterialModal";
+
+type HistoryBadgeTone = "green" | "lime" | "yellow" | "amber" | "red" | "gray" | "blue" | "purple";
+
+const CATEGORY_HISTORY_ACTIONS = new Set([
+  "CREATE_CATEGORY",
+  "UPDATE_CATEGORY",
+  "DELETE_CATEGORY",
+  "ASSIGN_MATERIALS_TO_CATEGORY",
+  "REMOVE_MATERIAL_FROM_CATEGORY",
+]);
+
+const HISTORY_ACTION_META: Record<
+  string,
+  { label: string; tone: HistoryBadgeTone; icon: IconName }
+> = {
+  CREATE_CATEGORY: { label: "Category Created", tone: "green", icon: "plus" },
+  UPDATE_CATEGORY: { label: "Category Updated", tone: "blue", icon: "edit" },
+  DELETE_CATEGORY: { label: "Category Deleted", tone: "red", icon: "trash" },
+  ASSIGN_MATERIALS_TO_CATEGORY: {
+    label: "Materials Added to Category",
+    tone: "lime",
+    icon: "box",
+  },
+  REMOVE_MATERIAL_FROM_CATEGORY: {
+    label: "Material Removed from Category",
+    tone: "amber",
+    icon: "close",
+  },
+};
+
+const getHistoryMeta = (action: string) =>
+  HISTORY_ACTION_META[action] || {
+    label: action.replace(/_/g, " "),
+    tone: "gray" as HistoryBadgeTone,
+    icon: "fileText" as IconName,
+  };
+
+const formatRoleLabel = (role: string) => role.replace(/_/g, " ").toUpperCase();
+
+const getUserInitials = (name: string) =>
+  name
+    .trim()
+    .split(/\s+/)
+    .map((part) => part[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase() || "U";
 
 const getConditionTone = (
   condition: MaterialCondition
@@ -18,7 +65,14 @@ const getConditionTone = (
 };
 
 export const CategoryManagementView: React.FC = () => {
-  const { categories, materials, can, deleteCategory, removeMaterialFromCategory } = useApp();
+  const {
+    categories,
+    materials,
+    auditLogs,
+    can,
+    deleteCategory,
+    removeMaterialFromCategory,
+  } = useApp();
 
   const orderedCategories = useMemo(
     () => [
@@ -43,6 +97,10 @@ export const CategoryManagementView: React.FC = () => {
   const [isAddMaterialsOpen, setIsAddMaterialsOpen] = useState(false);
   const [isMaterialModalOpen, setIsMaterialModalOpen] = useState(false);
   const [materialToEdit, setMaterialToEdit] = useState<Material | null>(null);
+
+  const [activeTab, setActiveTab] = useState<"categories" | "history">("categories");
+  const [historySearch, setHistorySearch] = useState("");
+  const [selectedHistory, setSelectedHistory] = useState<AuditLog | null>(null);
 
   useEffect(() => {
     if (!categories.some((c) => c.id === selectedCategoryId)) {
@@ -79,6 +137,30 @@ export const CategoryManagementView: React.FC = () => {
       );
     });
   }, [materials, selectedCategory, materialSearch]);
+
+  const categoryHistory = useMemo(() => {
+    return auditLogs
+      .filter((log) => CATEGORY_HISTORY_ACTIONS.has(log.action))
+      .slice()
+      .sort((a, b) => b.timestamp.localeCompare(a.timestamp));
+  }, [auditLogs]);
+
+  const filteredHistory = useMemo(() => {
+    const q = historySearch.trim().toLowerCase();
+    if (!q) return categoryHistory;
+    return categoryHistory.filter(
+      (log) =>
+        log.user.toLowerCase().includes(q) ||
+        log.userRole.toLowerCase().includes(q) ||
+        log.action.toLowerCase().includes(q) ||
+        log.recordDescription.toLowerCase().includes(q) ||
+        log.recordId.toLowerCase().includes(q) ||
+        (log.categoryName || "").toLowerCase().includes(q) ||
+        (log.affectedMaterials || []).some((name) => name.toLowerCase().includes(q)) ||
+        (log.previousValue || "").toLowerCase().includes(q) ||
+        (log.newValue || "").toLowerCase().includes(q)
+    );
+  }, [categoryHistory, historySearch]);
 
   const nonSystemCategories = categories.filter((c) => !c.isSystem);
   const uncategorizedCount = materials.filter(
@@ -180,8 +262,47 @@ export const CategoryManagementView: React.FC = () => {
         </div>
       </div>
 
-      {/* KPI Ribbon */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* Tabs */}
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setActiveTab("categories")}
+          className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-xl transition-all ${
+            activeTab === "categories"
+              ? "bg-emerald-950 text-white shadow-xs"
+              : "bg-white text-gray-600 border border-gray-200 hover:bg-gray-50 hover:text-gray-900"
+          }`}
+        >
+          <Icon name="grid" size={14} />
+          Categories & Materials
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab("history")}
+          className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-xl transition-all ${
+            activeTab === "history"
+              ? "bg-emerald-950 text-white shadow-xs"
+              : "bg-white text-gray-600 border border-gray-200 hover:bg-gray-50 hover:text-gray-900"
+          }`}
+        >
+          <Icon name="clock" size={14} />
+          Category History
+          <span
+            className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
+              activeTab === "history"
+                ? "bg-amber-400 text-emerald-950"
+                : "bg-gray-100 text-gray-600"
+            }`}
+          >
+            {categoryHistory.length}
+          </span>
+        </button>
+      </div>
+
+      {activeTab === "categories" ? (
+        <>
+          {/* KPI Ribbon */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs">
           <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block">
             Material Categories
@@ -411,7 +532,7 @@ export const CategoryManagementView: React.FC = () => {
                       className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-emerald-950 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition-colors"
                     >
                       <Icon name="plus" size={13} />
-                      Add to Category
+                                    Add Materials to This Category.
                     </button>
                     <button
                       type="button"
@@ -562,7 +683,7 @@ export const CategoryManagementView: React.FC = () => {
                                     className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold text-emerald-950 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition-colors"
                                   >
                                     <Icon name="plus" size={12} />
-                                    Add to Category
+                      Add Materials to This Category.
                                   </button>
                                   <button
                                     type="button"
@@ -594,6 +715,125 @@ export const CategoryManagementView: React.FC = () => {
           )}
         </div>
       </div>
+        </>
+      ) : (
+        <div className="space-y-4">
+          <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div>
+              <h2 className="text-sm font-bold text-gray-900 font-display flex items-center gap-2">
+                <Icon name="clock" size={15} className="text-emerald-700" />
+                Category Activity History
+              </h2>
+              <p className="text-[11px] text-gray-500 mt-0.5">
+                Every category and material assignment change, including who performed it and when.
+              </p>
+            </div>
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+              <div className="relative sm:w-72">
+                <Icon name="search" size={14} className="absolute left-3 top-2.5 text-gray-400" />
+                <input
+                  type="text"
+                  value={historySearch}
+                  onChange={(e) => setHistorySearch(e.target.value)}
+                  placeholder="Search history by user, action, or category..."
+                  className="w-full text-xs font-medium pl-8 pr-3 py-2 border border-gray-200 rounded-lg bg-gray-50/50 text-gray-900 focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none"
+                />
+              </div>
+              <span className="text-[10px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-1 rounded-full shrink-0 text-center">
+                {filteredHistory.length} record{filteredHistory.length === 1 ? "" : "s"}
+              </span>
+            </div>
+          </div>
+
+          {filteredHistory.length === 0 ? (
+            <div className="bg-white rounded-2xl border border-gray-200 shadow-2xs p-10 text-center text-gray-400">
+              <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-3">
+                <Icon name="fileText" size={22} className="text-gray-400" />
+              </div>
+              <strong className="block text-sm font-bold text-gray-800">
+                {historySearch ? "No history records match your search" : "No category history yet"}
+              </strong>
+              <p className="text-xs text-gray-500 mt-1">
+                {historySearch
+                  ? "Try a different search term."
+                  : "Category creates, updates, deletes, and material assignments will appear here."}
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+              {filteredHistory.map((record) => {
+                const meta = getHistoryMeta(record.action);
+                const materialCount = record.affectedMaterials?.length || 0;
+                return (
+                  <button
+                    key={record.id}
+                    type="button"
+                    onClick={() => setSelectedHistory(record)}
+                    className="group w-full text-left bg-white rounded-2xl border border-gray-200 hover:border-emerald-400 hover:shadow-md transition-all p-4 shadow-2xs flex flex-col justify-between gap-3"
+                  >
+                    <div className="space-y-2.5">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center justify-center shrink-0">
+                            <Icon name={meta.icon} size={16} />
+                          </span>
+                          <div className="min-w-0">
+                            <Badge tone={meta.tone} size="sm">
+                              {meta.label}
+                            </Badge>
+                            <span className="block text-[10px] text-gray-400 font-mono mt-1">
+                              {record.id}
+                            </span>
+                          </div>
+                        </div>
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-gray-600 bg-gray-50 border border-gray-200 px-2 py-1 rounded-lg shrink-0">
+                          <Icon name="clock" size={11} className="text-gray-400" />
+                          {record.timestamp}
+                        </span>
+                      </div>
+
+                      <p className="text-xs text-gray-700 font-medium leading-relaxed line-clamp-2">
+                        {record.recordDescription}
+                      </p>
+
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {record.categoryName && (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-900 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                            <Icon name="tag" size={10} />
+                            {record.categoryName}
+                          </span>
+                        )}
+                        {materialCount > 0 && (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-gray-600 bg-gray-100 border border-gray-200 px-2 py-0.5 rounded-full">
+                            <Icon name="box" size={10} />
+                            {materialCount} material{materialCount === 1 ? "" : "s"}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="pt-3 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="w-6 h-6 rounded-full bg-emerald-950 text-white text-[9px] font-bold flex items-center justify-center shrink-0">
+                          {getUserInitials(record.user)}
+                        </span>
+                        <span className="text-[11px] text-gray-600 truncate">
+                          Performed by <strong className="text-gray-900">{record.user}</strong> ·{" "}
+                          <span className="uppercase">{formatRoleLabel(record.userRole)}</span>
+                        </span>
+                      </div>
+                      <span className="text-[10px] font-bold text-emerald-800 group-hover:underline inline-flex items-center gap-1 shrink-0">
+                        View Details
+                        <Icon name="chevron" size={11} className="-rotate-90" />
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Category Create / Edit Modal */}
       <CategoryModal
@@ -680,6 +920,157 @@ export const CategoryManagementView: React.FC = () => {
           </div>
         </Modal>
       )}
+
+      {/* Category History Detail View */}
+      {selectedHistory && (() => {
+        const meta = getHistoryMeta(selectedHistory.action);
+        const involvedCategory =
+          selectedHistory.categoryName ||
+          (selectedHistory.recordId.startsWith("CAT-")
+            ? categories.find((c) => c.id === selectedHistory.recordId)?.name
+            : undefined);
+        const involvedMaterials = selectedHistory.affectedMaterials || [];
+
+        return (
+          <Modal
+            isOpen={!!selectedHistory}
+            onClose={() => setSelectedHistory(null)}
+            title={meta.label}
+            subtitle={`History record ${selectedHistory.id}`}
+            badge="CATEGORY HISTORY DETAILS"
+            maxWidth="2xl"
+          >
+            <div className="space-y-4 text-xs">
+              {/* Summary */}
+              <div className="p-4 rounded-2xl border border-emerald-100 bg-gradient-to-r from-emerald-50/70 via-white to-amber-50/40 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                <div className="flex items-start gap-3 min-w-0">
+                  <span className="w-10 h-10 rounded-xl bg-emerald-950 text-amber-400 flex items-center justify-center shrink-0">
+                    <Icon name={meta.icon} size={18} />
+                  </span>
+                  <div className="min-w-0">
+                    <Badge tone={meta.tone} size="sm">
+                      {meta.label}
+                    </Badge>
+                    <span className="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mt-2">
+                      What Changed
+                    </span>
+                    <h3 className="text-sm font-bold text-gray-900 font-display leading-snug mt-0.5">
+                      {selectedHistory.recordDescription}
+                    </h3>
+                    <span className="text-[10px] text-gray-400 font-mono block mt-1">
+                      Log ID: {selectedHistory.id} · Record Ref: {selectedHistory.recordId}
+                    </span>
+                  </div>
+                </div>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800 bg-white border border-emerald-200 px-2 py-1 rounded-lg shrink-0 self-start">
+                  {selectedHistory.module}
+                </span>
+              </div>
+
+              {/* Performed By & Date/Time */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="p-3.5 bg-gray-50 rounded-xl border border-gray-200">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 flex items-center gap-1.5">
+                    <Icon name="userCheck" size={11} />
+                    Performed By
+                  </span>
+                  <strong className="block text-xs font-bold text-gray-900 mt-1">
+                    {selectedHistory.user}
+                  </strong>
+                  <span className="text-[10px] text-gray-500 uppercase tracking-wide">
+                    {formatRoleLabel(selectedHistory.userRole)}
+                  </span>
+                </div>
+                <div className="p-3.5 bg-gray-50 rounded-xl border border-gray-200">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 flex items-center gap-1.5">
+                    <Icon name="clock" size={11} />
+                    Date & Time
+                  </span>
+                  <strong className="block text-xs font-bold text-gray-900 mt-1">
+                    {selectedHistory.timestamp}
+                  </strong>
+                  <span className="text-[10px] text-gray-500">
+                    Automatic audit timestamp
+                  </span>
+                </div>
+              </div>
+
+              {/* Previous & Updated Values */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div className="p-3.5 rounded-xl border border-gray-200 bg-white">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block">
+                    Previous Value
+                  </span>
+                  <p className="text-xs text-gray-700 mt-1.5 whitespace-pre-wrap break-words leading-relaxed">
+                    {selectedHistory.previousValue || "— (no previous value)"}
+                  </p>
+                </div>
+                <div className="p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/50">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800 block">
+                    Updated Value
+                  </span>
+                  <p className="text-xs text-emerald-950 mt-1.5 whitespace-pre-wrap break-words leading-relaxed">
+                    {selectedHistory.newValue || "—"}
+                  </p>
+                </div>
+              </div>
+
+              {/* Category & Materials Involved */}
+              <div className="p-3.5 rounded-xl border border-gray-200 bg-white space-y-3">
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block">
+                    Category Involved
+                  </span>
+                  {involvedCategory ? (
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-950 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full mt-1.5">
+                      <Icon name="tag" size={12} />
+                      {involvedCategory}
+                    </span>
+                  ) : (
+                    <p className="text-xs text-gray-500 mt-1">No category recorded.</p>
+                  )}
+                </div>
+
+                <div className="pt-3 border-t border-gray-100">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block">
+                    Materials Involved ({involvedMaterials.length})
+                  </span>
+                  {involvedMaterials.length > 0 ? (
+                    <div className="flex flex-wrap gap-1.5 mt-1.5 max-h-32 overflow-y-auto">
+                      {involvedMaterials.map((name, idx) => (
+                        <span
+                          key={`${name}-${idx}`}
+                          className="text-[11px] font-semibold text-gray-700 bg-gray-100 border border-gray-200 px-2 py-0.5 rounded-md"
+                        >
+                          {name}
+                        </span>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-xs text-gray-500 mt-1">
+                      No materials involved in this change.
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className="pt-3 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <span className="text-[11px] text-gray-500">
+                  Change made by <strong className="text-gray-800">{selectedHistory.user}</strong> on{" "}
+                  <strong className="text-gray-800">{selectedHistory.timestamp}</strong>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setSelectedHistory(null)}
+                  className="px-4 py-2 text-xs font-bold text-white bg-emerald-950 hover:bg-emerald-900 rounded-lg transition-colors shadow-xs self-start sm:self-auto"
+                >
+                  Close Details
+                </button>
+              </div>
+            </div>
+          </Modal>
+        );
+      })()}
     </div>
   );
 };
