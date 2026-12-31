@@ -8,23 +8,39 @@ interface TopbarProps {
   onSearch: (query: string) => void;
   onOpenNewRental: () => void;
   onToggleMobileMenu?: () => void;
+  onNavigate?: (module: string) => void;
 }
 
 export const Topbar: React.FC<TopbarProps> = ({
   onSearch,
   onOpenNewRental,
   onToggleMobileMenu,
+  onNavigate,
 }) => {
-  const { currentUser, switchUserRole, users, rentals, materials, showToast } = useApp();
+  const { currentUser, switchUserRole, users, rentals, materials, rentalRequests, showToast } = useApp();
 
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [roleMenuOpen, setRoleMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
   const isStockManager = currentUser.role === "stock_manager";
+  const isAccountant = currentUser.role === "accountant";
+  const isAdminOrGM = currentUser.role === "admin" || currentUser.role === "general_management";
 
   const overdueCount = rentals.filter((r) => r.isOverdue || r.status === "Overdue").length;
   const lowStockCount = materials.filter((m) => m.physicallyAvailable <= m.lowStockThreshold).length;
+  const updatedRequestCount = rentalRequests.filter((r) => r.hasUnreadUpdate).length;
+  const pendingRequestCount = rentalRequests.filter((r) => r.status === "Pending Approval").length;
+  const awaitingIssueRequestCount = rentalRequests.filter(
+    (r) => r.status === "Approved" && !r.linkedRentalId
+  ).length;
+  const requestAlertCount = isAdminOrGM
+    ? updatedRequestCount
+    : isAccountant
+    ? pendingRequestCount
+    : isStockManager
+    ? awaitingIssueRequestCount
+    : 0;
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchQuery(e.target.value);
@@ -150,9 +166,9 @@ export const Topbar: React.FC<TopbarProps> = ({
             aria-label="Notifications"
           >
             <Icon name="bell" size={16} />
-            {(overdueCount > 0 || lowStockCount > 0) && (
-              <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-600 text-white text-[9px] font-bold flex items-center justify-center">
-                {overdueCount + (lowStockCount > 0 ? 1 : 0)}
+            {(overdueCount > 0 || lowStockCount > 0 || requestAlertCount > 0) && (
+              <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-rose-600 text-white text-[9px] font-bold flex items-center justify-center">
+                {overdueCount + (lowStockCount > 0 ? 1 : 0) + (requestAlertCount > 0 ? 1 : 0)}
               </span>
             )}
           </button>
@@ -167,6 +183,37 @@ export const Topbar: React.FC<TopbarProps> = ({
               </div>
 
               <div className="space-y-2.5 mt-3 text-xs">
+                {requestAlertCount > 0 && (
+                  <div className="p-2.5 bg-amber-50 border border-amber-200 rounded-xl text-amber-950">
+                    <span className="font-bold flex items-center gap-1.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                      {isAdminOrGM
+                        ? "Rental Request Updates"
+                        : isAccountant
+                        ? "Rental Requests Awaiting Review"
+                        : "Approved Rentals Awaiting Stock Processing"}
+                    </span>
+                    <p className="text-[11px] text-amber-800 mt-1">
+                      {isAdminOrGM
+                        ? `${requestAlertCount} rental request(s) were updated by the Accountant or Stock Manager. Open the highlighted request cards to review the latest decision and comments.`
+                        : isAccountant
+                        ? `${requestAlertCount} rental request(s) are pending your approval decision.`
+                        : `${requestAlertCount} approved rental request(s) are ready to be processed and deducted from stock.`}
+                    </p>
+                    {onNavigate && (
+                      <button
+                        onClick={() => {
+                          onNavigate("RentalRequests");
+                          setNotificationsOpen(false);
+                        }}
+                        className="mt-1.5 text-[10px] font-bold text-amber-900 underline hover:text-amber-700"
+                      >
+                        Open {isAccountant ? "Rental Approvals" : "Rental Requests"} →
+                      </button>
+                    )}
+                  </div>
+                )}
+
                 {overdueCount > 0 && (
                   <div className="p-2.5 bg-rose-50 border border-rose-200 rounded-xl text-rose-900">
                     <span className="font-bold flex items-center gap-1.5">

@@ -19,6 +19,7 @@ A **frontend-only Single Page Application (SPA)** for event-equipment **stock / 
 It is an internal operations dashboard prototype/demo covering:
 - Inventory catalog (categories → equipment models → physical individual units)
 - Rentals, date-based availability, calendar, extensions, overdue resolution
+- Material rental request & approval workflow (GM/Admin submit → Accountant review → Stock Manager issuance → inventory deduction and return tracking)
 - Customers and suppliers directories and customer 360° profile
 - Direct sales orders and fulfillment
 - Billing, invoices, payments, security deposits (escrow vault)
@@ -34,7 +35,7 @@ There is **no backend, no REST/GraphQL API, no database, no authentication servi
 ```
 index.html → src/main.tsx → src/App.tsx
                                  └── AppProvider (src/context/AppContext.tsx)
-                                        ├── in-memory state (13 collections + currentUser + toast)
+                                        ├── in-memory state (14 collections + currentUser + toast)
                                         └── AppContent
                                               ├── Sidebar (module nav)
                                               ├── Topbar (search, role switcher, notifications)
@@ -60,7 +61,7 @@ index.html → src/main.tsx → src/App.tsx
 | Persistence / network | None (no `fetch`, `axios`, `localStorage`, cookies, or env usage in `src/`) |
 
 ### 1.4 Main modules (as visible in the app)
-`Dashboard`, `Inventory`, `Rentals`, `Customers`, `Suppliers`, `Sales`, `Billing`, `Maintenance`, `Reports`, `Users`, `Categories` (administrators & general management, "Category Management").
+`Dashboard`, `Inventory`, `Rentals`, `Rental Requests` (role-adaptive: request desk for GM/Admin, "Rental Approvals" for the Accountant, approved stock-processing queue for the Stock Manager), `Customers`, `Suppliers`, `Sales`, `Billing`, `Maintenance`, `Reports`, `Users`, `Categories` (administrators & general management, "Category Management").
 > `Logistics`, `AuditLog`, `Settings`, and the combined `CustomersSuppliersView` exist in `src/components/` but are **not imported or reachable** from `App.tsx`/`Sidebar` (see §6.3).
 
 ---
@@ -98,16 +99,17 @@ index.html → src/main.tsx → src/App.tsx
     ├── types/
     │   └── index.ts             # All domain TypeScript types/interfaces (single shared types file)
     ├── data/
-    │   └── mockData.ts          # 13 seed collections (69 materials, users, rentals, etc.)
+    │   └── mockData.ts          # 14 seed collections (69 materials, users, rentals, rental requests, etc.)
     ├── utils/
-    │   └── inventoryUtils.ts    # Per-model unit generation, condition breakdown, price history, financial analytics
+    │   ├── inventoryUtils.ts    # Per-model unit generation, condition breakdown, price history, financial analytics
+    │   └── rentalRequestUtils.ts # Rental request status tones, history action tones, role/initials formatting
     ├── context/
     │   └── AppContext.tsx       # Central state store + all business logic + RBAC + audit log
     └── components/
         ├── common/              # Shared primitives + reusable material picker/selector
         ├── dashboard/           # DashboardView, ReportsView
         ├── inventory/           # InventoryView, CategoryBrowser, MaterialModal, IndividualUnitsView, ModelGroupOverviewModal, CategoryManagementView, CategoryModal, AddMaterialsToCategoryModal
-        ├── rentals/             # RentalsView, RentalReservationModal, RentalCalendar, RentalExtensionModal, OverdueResolutionModal, MaterialPickerModal (re-export)
+        ├── rentals/             # RentalsView, RentalReservationModal, RentalCalendar, RentalExtensionModal, OverdueResolutionModal, MaterialPickerModal (re-export), RentalRequestsView, RentalRequestModal, RentalRequestReviewModal, RentalRequestDetailDrawer
         ├── maintenance/         # MaintenanceView, ReturnCheckInModal, DamageReportModal, WorkOrderModal, BackToInventoryModal
         ├── logistics/           # LogisticsView, DeliveryTaskModal, ProofOfDeliveryModal (currently orphaned)
         ├── customers/           # CustomersView, SuppliersView, CustomerModal, SupplierModal, CustomerProfileDrawer, CustomersSuppliersView (orphaned)
@@ -119,8 +121,8 @@ index.html → src/main.tsx → src/App.tsx
 ### 2.1 File size / ownership at a glance
 | Area | Key file(s) |
 |---|---|
-| Business logic & state | `src/context/AppContext.tsx` (~1500 lines) |
-| Seed data | `src/data/mockData.ts` (~3870 lines) |
+| Business logic & state | `src/context/AppContext.tsx` (~3000+ lines) |
+| Seed data | `src/data/mockData.ts` (~4380 lines) |
 | Types | `src/types/index.ts` |
 | Derived inventory analytics | `src/utils/inventoryUtils.ts` |
 | Reusable selection UI | `src/components/common/MaterialSelectorSection.tsx`, `MaterialPickerModal.tsx` |
@@ -136,8 +138,8 @@ index.html → src/main.tsx → src/App.tsx
 |---|---|
 | `src/main.tsx` | Mounts `<App/>` with `React.StrictMode`; imports global CSS. |
 | `src/App.tsx` | Wraps app in `AppProvider`; `AppContent` renders `Sidebar`, `Topbar`, active view by string key, global `MaterialModal` (Add Material from Dashboard), global `RentalReservationModal` (Topbar/ Dashboard "New Rental"), `Toast`. Holds `globalSearch` (state is set but **not consumed** by any view — see §6.4). Blocks `stock_manager` from restricted modules via `useEffect` (restricted: Customers, Suppliers, Sales, Billing, Maintenance, Reports, Users) and conditional renders. |
-| `src/components/common/Sidebar.tsx` | Desktop fixed sidebar + mobile slide-over drawer. Nav groups: WORKSPACE (Dashboard, Inventory & Stock, Rentals & Calendar, Customers, Suppliers), BUSINESS OPERATIONS (Sales & Orders, Billing & Deposits, Maintenance & Care, Executive Reports), ADMINISTRATION (Users & Roles). For `stock_manager`, hides Customers/Suppliers, all BUSINESS OPERATIONS and ADMINISTRATION. Shows live badges: low-stock material count on Inventory, overdue rental count on Rentals. Footer shows current user identity. |
-| `src/components/common/Topbar.tsx` | Global search input (visual; calls `onSearch` which sets unused `globalSearch`), role-switcher dropdown (only `admin`, `general_management`, `stock_manager`, `accountant` via `switchUserRole`), notifications dropdown computed from overdue rentals + low-stock materials, mobile hamburger, user avatar/name. |
+| `src/components/common/Sidebar.tsx` | Desktop fixed sidebar + mobile slide-over drawer. Nav groups: WORKSPACE (Dashboard, Inventory & Stock, Rentals & Calendar, Rental Requests — labeled "Rental Approvals" for the Accountant, Customers, Suppliers), BUSINESS OPERATIONS (Sales & Orders, Billing & Deposits, Maintenance & Care, Executive Reports), ADMINISTRATION (Users & Roles). For `stock_manager`, hides Customers/Suppliers, all BUSINESS OPERATIONS and ADMINISTRATION. Shows live badges: low-stock material count on Inventory, overdue rental count on Rentals, and Rental Requests notification count (admin/GM: requests with unread updates; accountant: pending approval count; stock_manager: approved requests awaiting issuance). Footer shows current user identity. |
+| `src/components/common/Topbar.tsx` | Global search input (visual; calls `onSearch` which sets unused `globalSearch`), role-switcher dropdown (only `admin`, `general_management`, `stock_manager`, `accountant` via `switchUserRole`), notifications dropdown computed from overdue rentals + low-stock materials + rental-request updates/pending queue (with an optional `onNavigate` link to `RentalRequests`), mobile hamburger, user avatar/name. |
 | `src/components/common/Modal.tsx` | Generic centered modal (backdrop click closes, Escape closes, body scroll lock, header with title/subtitle/badge, sizes `sm`…`6xl`/`full`, configurable `zIndex`). |
 | `src/components/common/Drawer.tsx` | Generic right-side slide-over panel (sizes `md`/`lg`/`xl`/`2xl`; Escape + scroll lock). |
 | `src/components/common/Toast.tsx` | Renders `toast` from context in bottom corner; 4 variants (success/warning/error/info). |
@@ -155,17 +157,18 @@ Defines every entity used by context and UI (no runtime logic):
 - `Material`: catalog model with `category: string` (references `MaterialCategory.name`; categories are dynamic, managed via `categories` state), pricing (`purchaseCost`, `sellingPrice`, `rentalPriceDaily`, `rentalPriceWeekly`, `replacementValue`), stock counters (`totalOwned`, `physicallyAvailable`, `reserved`, `rentedOut`, `awaitingInspection`, `underRepair`, `retiredQuantity`), thresholds, location, supplier snapshot, `trackedItems?`, `priceHistory?`, `isArchived`, audit fields (`createdBy/At`, `modifiedBy/At`).
 - `StockMovementType` and `StockMovement` (movement ledger fields including previous/new available).
 - `Customer` (type/status, contacts, balance fields), `Supplier`.
-- `RentalStatus`, `PaymentStatus`, `DepositStatus`, `RentalItemLine`, `RentalReservation` (dates, items, totals, deposit/payment fields, delivery/driver, warehouse, contract, notes, overdue flags, `extensionHistory`).
+- `RentalStatus`, `PaymentStatus`, `DepositStatus`, `RentalItemLine` (includes optional `unitIds` of linked individual inventory items), `RentalReservation` (dates, items, totals, deposit/payment fields, delivery/driver, warehouse, contract, notes, overdue flags, `extensionHistory`, optional `rentalRequestId`).
+- `RentalRequestStatus` (`Pending Approval`, `Under Review`, `Approved`, `Rejected`, `Returned`), `RentalRequestMaterialLine` (materialId/code/name/category, quantity, dailyRate, `unitIds`), `RentalRequestHistoryEvent` (id, timestamp, actorName, actorRole, action, from/to status, comment), `RentalRequest` (request id, status, requester, customer, purpose, rental period/duration, materials, `actualPrice`, `quotedPrice`, notes, reviewer + reviewComment, `hasUnreadUpdate`, last update metadata, linked rental refs, issued/returned metadata, history).
 - `DeliveryStatus`, `DeliveryTask` (type, rental ref, customer, schedule, assignee Driver/Courier, vehicle, materials manifest, status, `proofOfDelivery`, delay note).
 - `SalesOrder` (order/invoice numbers, items with unit price/purchase cost/line total, subtotal/discount/tax/total/grossProfit, payment/order status, dates).
 - `Invoice` (relatedType `"Rental" | "Sales" | "Billing" | "Maintenance" | "Damage Assessment" | string`, relatedReference, amounts, payments[] array, `isVerbalAgreement`, `verbalAgreementDetails`).
 - `SecurityDepositRecord` (rentalReference, received/deducted/refunded, remainingLiability, status, deductions info).
 - `DamageReport` (report number, rental ref, material/customer, severity, photos, cause/responsibility, costs, dispute status).
 - `RepairWorkOrder` (repairability, technician, priority, status, dates, workPerformed, parts/labor/total cost, inspection flag, postRepairCondition).
-- `AuditLog` (timestamp, user, role, action, module, recordId/description, optional previous/new value, plus optional `categoryName` and `affectedMaterials` metadata used for category history details).
+- `AuditLog` (timestamp, user, role, action, module — now includes `"Rental Requests"` — recordId/description, optional previous/new value, plus optional `categoryName` and `affectedMaterials` metadata used for category history details).
 
 ### 3.3 Seed data — `src/data/mockData.ts`
-Exports 13 typed arrays consumed by `AppProvider`:
+Exports 14 typed arrays consumed by `AppProvider`:
 | Export | Count (approx.) | Notes |
 |---|---|---|
 | `initialUsers` | 6 | One user per role; ids `usr-01`…`usr-06` (Maya Chen `usr-03` is the default current user; Eric James `usr-04` driver; Sam Swift `usr-05` courier). |
@@ -174,6 +177,7 @@ Exports 13 typed arrays consumed by `AppProvider`:
 | `initialCustomers` | 5 | Statuses include VIP, Active, Under Review, Restricted. |
 | `initialSuppliers` | 6 | Ids `SUP-01`…`SUP-06`. |
 | `initialRentals` | 4 | Statuses: Active (`RNT-1048`), Confirmed (`RNT-1047`, `RNT-1052`), Overdue (`RNT-1028`, `isOverdue: true`). Dates fixed in June 2025. |
+| `initialRentalRequests` | 5 | `REQ-2025-001`…`005` covering Pending Approval, Under Review (unread review request), Approved (unread approval, awaiting Stock Manager), Rejected, and Returned (linked to historic rental `RNT-1042`). Lines include linked material IDs and individual unit IDs. Built via local `unitIdsFor` / `rentalRequestLine` helpers. |
 | `initialDeliveryTasks` | 5 | Statuses: In Transit, Assigned, Ready for Dispatch, Delivery Failed, Completed. |
 | `initialSalesOrders` | 3 | Mix of statuses (e.g. Fulfilled/Confirmed); fixed numbers `SO-2025-0084` etc. |
 | `initialInvoices` | 3 | 2 Sales + 1 Rental; ids `INV-4098`, `INV-4092`, `INV-4087`. |
@@ -194,18 +198,18 @@ Pure helper functions, used by `IndividualUnitsView` and `ModelGroupOverviewModa
 
 ### 3.5 Central state & business logic — `src/context/AppContext.tsx`
 Exports `AppProvider`, `useApp()`, `AppContext` default, and `Permission` type.
-**State (all `useState`, initialized from `mockData`):** `users`, `currentUser` (initially first user with role `stock_manager`, else `users[0]`), `categories`, `materials`, `stockMovements`, `customers`, `suppliers`, `rentals`, `deliveryTasks`, `salesOrders`, `invoices`, `securityDeposits`, `damageReports`, `workOrders`, `auditLogs`, `toast`. Exposed through a `useMemo` value.
+**State (all `useState`, initialized from `mockData`):** `users`, `currentUser` (initially first user with role `stock_manager`, else `users[0]`), `categories`, `materials`, `stockMovements`, `customers`, `suppliers`, `rentals`, `rentalRequests`, `deliveryTasks`, `salesOrders`, `invoices`, `securityDeposits`, `damageReports`, `workOrders`, `auditLogs`, `toast`. Exposed through a `useMemo` value.
 
 #### Permissions / "authentication"
 There is **no real auth**. `Permission` union:
-`view_all`, `manage_users`, `manage_inventory`, `approve_write_offs`, `view_financials`, `manage_billing`, `record_verbal_agreement`, `driver_portal`, `courier_portal`, `manage_rentals`, `manage_sales`, `manage_maintenance`, `manage_categories`, `view_executive_dashboard`.
+`view_all`, `manage_users`, `manage_inventory`, `approve_write_offs`, `view_financials`, `manage_billing`, `record_verbal_agreement`, `driver_portal`, `courier_portal`, `manage_rentals`, `manage_sales`, `manage_maintenance`, `manage_categories`, `manage_rental_requests`, `review_rental_requests`, `issue_rental_requests`, `view_executive_dashboard`.
 `can(permission)` logic:
 | Role | Allowed permissions |
 |---|---|
 | `admin` | all → `true` |
-| `general_management` | all except `manage_users` (admin-only); includes `manage_categories` |
-| `stock_manager` | `manage_inventory`, `manage_rentals` only |
-| `accountant` | `view_all`, `view_financials`, `manage_billing`, `manage_sales` |
+| `general_management` | all except `manage_users`, `review_rental_requests`, `issue_rental_requests`; includes `manage_categories` and `manage_rental_requests` |
+| `stock_manager` | `manage_inventory`, `manage_rentals`, `issue_rental_requests` only |
+| `accountant` | `view_all`, `view_financials`, `manage_billing`, `manage_sales`, `review_rental_requests` |
 | `driver` | `driver_portal` |
 | `courier` | `courier_portal` |
 
@@ -257,6 +261,15 @@ User/role functions:
 - `resolveOverdueRental(rentalId, cause, lateFee, waived, notes)` — appends resolution details to rental `notes`; if not waived and `lateFee > 0`, adds fee to matching invoices (`relatedReference === rentalId`) `lateFees`, `totalAmount`, `outstandingBalance`; audit + toast. Does **not** change `status`/`isOverdue`.
 - `processReturnCheckIn(rentalId, returnedItems[], condition, notes)` — for each matched material: `rentedOut -= returnedQty + missingQty` (floored), `physicallyAvailable += max(0, returnedQty - damagedQty)`, `underRepair += damagedQty`, `retiredQuantity += missingQty` (missing written off), updates model `physicalCondition` to selected condition and sets `operationalStatus: "Available"`. Rental status becomes `"Returned"` only if every line has `returnedQty + missingQty >= ordered quantity`, else stays `"Active"`; sets `actualReturnDate`, `isOverdue: false`, appends notes. Audit + toast. Does not create damage reports, invoices, deposit deductions, or update line `returnedQuantity` fields.
 - `restockRentalToInventory(rentalId, condition, notes)` — simpler blanket restock: for each item on rental `rentedOut -= item.quantity`, `physicallyAvailable += item.quantity`, sets physical condition + operational status Available; marks rental `Returned`, `actualReturnDate`, `isOverdue: false`, appends notes; audit `RESTOCK_TO_INVENTORY` (module Maintenance) + toast. Used by "Back to Inventory" on maintained rental orders.
+
+#### Rental request & approval workflow functions
+- `checkRentalRequestAvailability(materialId, startDate, endDate, requestedQty, excludeRequestId?)` — combines `checkMaterialAvailability` (overlapping active/confirmed rentals + serviceable stock) with open rental requests (`Pending Approval`, `Under Review`, `Approved`): overlapping request quantities and their linked `unitIds` are excluded. Individual units come from `getIndividualItemsForModel` filtered to `operationalStatus === "Available"`; returns `{ available, maxAvailable, availableUnitIds, conflictingRequestIds }`. Used by the create/resubmit form preview and by `issueRentalRequest`.
+- `createRentalRequest(data)` — GM/Admin only (`manage_rental_requests`). Validates customer, purpose, dates, non-negative prices, and availability per selected material (via `resolveRequestItems`, which links the first N available individual unit IDs for each line). Generates next unique `REQ-2025-<nnn>` (max numeric suffix + 1), status `Pending Approval`, initial history event `Submitted`; audit `CREATE_RENTAL_REQUEST` (module `Rental Requests`) + toast; returns the new request or `null`.
+- `reviewRentalRequest(requestId, decision, comment)` — Accountant (and admin; `review_rental_requests`). Accepts `Pending Approval` / `Under Review` requests only. `decision` is `"Approved"`, `"Under Review"` (Request Review) or `"Rejected"`; comments required for Request Review and Reject. Updates status, reviewer fields (`reviewedByName/Role/At`, `reviewComment`), sets `hasUnreadUpdate: true` + `lastUpdateByRole/Message`, appends history event (`Approved` / `Review Requested` / `Rejected`), audit (`APPROVE_RENTAL_REQUEST` / `REQUEST_RENTAL_REQUEST_REVIEW` / `REJECT_RENTAL_REQUEST`) + toast.
+- `resubmitRentalRequest(requestId, data, comment?)` — GM/Admin; only for requests in `Under Review`. Re-validates availability excluding the request itself, rebuilds lines/unit IDs, sets status `Pending Approval`, clears `hasUnreadUpdate`, appends `Resubmitted` history event; audit `RESUBMIT_RENTAL_REQUEST` + toast.
+- `issueRentalRequest(requestId)` — Stock Manager (`issue_rental_requests`); only status `Approved` without `linkedRentalId`. Re-validates availability/unit IDs (excluding itself), creates an active `RentalReservation` (`RNT-<max+1>`, `RES-2025-<max+1>`) carrying `rentalRequestId` and per-line `unitIds`, distributes the request's `quotedPrice` across lines, creates an Unpaid rental `Invoice` (no tax/transport/deposit), deducts `physicallyAvailable`, increments `rentedOut` and sets `modifiedBy/At`, materializes stored `trackedItems` when needed and marks linked units `Rented` (with rental id/customer/location). Updates the request with `linkedRentalId`, `linkedReservationNumber`, `issuedByName/At`, unread update + `Rental Issued` history; audit `ISSUE_RENTAL_REQUEST` + toast.
+- `markRentalRequestRead(requestId)` — clears `hasUnreadUpdate`; called by GM/Admin when opening a highlighted request card/detail drawer.
+- Return sync: `processReturnCheckIn` (when every line is fully returned) and `restockRentalToInventory` call `syncRentalRequestOnReturn`, setting the linked request to `Returned` with `returnedAt`, unread update + `Returned` history event; linked tracked units are reset to `Available` via `releaseRequestUnits`.
 
 #### Logistics functions
 - `createDeliveryTask(taskData)` — id `TSK-<last4 Date.now()>`, taskNumber `TASK-2025-<last4>`, prepends; audit + toast.
@@ -312,6 +325,10 @@ User/role functions:
 | `src/components/rentals/RentalExtensionModal.tsx` | Extension form (new return datetime, reason, summary); calls `extendRental`; shows conflict alert with "General Management Authorization" override checkbox that re-submits with `managerOverride = true`. Blocks financial summary for stock_manager. |
 | `src/components/rentals/OverdueResolutionModal.tsx` | Root-cause select (company transport/courier/customer/force majeure/dispute), contact attempts, promised return date, late fee amount, waive checkbox (stock_manager always waives), investigation notes. Calls `resolveOverdueRental`. |
 | `src/components/rentals/MaterialPickerModal.tsx` | 2-line re-export of `../common/MaterialPickerModal` (legacy import compatibility). |
+| `src/components/rentals/RentalRequestsView.tsx` | Role-adaptive module `RentalRequests` (all roles; stock manager allowed). Header + role-specific KPI cards + tabs + search + request cards grid. Admin/GM: Updated / Pending / Under Review / Approved tabs, unread updates sorted first and highlighted (amber ring + UPDATED + bell callout), "New Rental Request", "Edit & Resubmit" for `Under Review`, unread sidebar/banner count. Accountant ("Rental Approvals"): defaults to `Pending Approval`, "Review" action on pending/under-review cards, sees all requests incl. comment callouts. Stock Manager: sees only `Approved` requests with tabs All Approved / Awaiting Issue / Issued Rentals, "Process Rental" confirmation modal (shows quantities + linked unit IDs, deducts stock via `issueRentalRequest`), finance hidden on cards/KPI. Hosts create/resubmit modal, review modal, issue confirmation modal and detail drawer. Search spans id, customer, purpose, requester, notes, material names/codes/IDs, unit IDs and linked rental. |
+| `src/components/rentals/RentalRequestModal.tsx` | Create/edit-resubmit request form: customer, purpose, rental start/return datetimes with computed duration, actual price + quoted price (auto-suggested catalog estimate until manually edited, computed margin), embedded `MaterialSelectorSection mode="rental"`, and an "Individual Unit Linkage & Request Availability" preview using `checkRentalRequestAvailability` showing per-line availability and unit ID chips. Notes; resubmission note when editing; calls `createRentalRequest` / `resubmitRentalRequest`. |
+| `src/components/rentals/RentalRequestReviewModal.tsx` | Accountant review modal showing request summary (customer, period, materials, actual/quoted/margin) and three decision options (Approve / Confirm, Request Review, Reject); comment/reason required for Request Review & Reject; calls `reviewRentalRequest`. |
+| `src/components/rentals/RentalRequestDetailDrawer.tsx` | Read-only drawer: status/update banner (+ inline Review / Edit & Resubmit / Process Rental actions when handlers passed), request metadata (customer, period, requester, reviewer, purpose), materials with linked individual unit IDs, pricing snapshot (hidden for stock manager), notes, linked rental block (id, reservation #, issued by/at, returned at, Open in Rentals) and complete chronological history timeline (actor, role, action badge, status transition, comment, timestamp). |
 
 #### Maintenance / returns
 | File | Responsibility |
@@ -394,7 +411,9 @@ User/role functions:
 9. **RBAC & users**: 6 role definitions, `can()` permission checks throughout, Topbar role switch, users table with search/filter, user creation with validation/password generator/avatar preview/status/branch/department, impersonation (`assumeUser`), delete guard, audit log entries.
 10. **Cross-cutting**: toast notifications, in-memory audit log for all mutations, responsive layout (mobile drawer sidebar, hamburger, responsive tables/grids), global quick-action modals from App.
 11. **Build/deploy**: Vite build, GitHub Pages workflow (push to `main`), `public/404.html` redirect.
-12. **Category Management for administrators & general management** (current working tree): dynamic `categories` collection in `AppContext` (`MaterialCategory[]`, seeded with the 10 catalog categories + protected system `Uncategorized`), `manage_categories` permission (allowed for `admin` and `general_management`), context functions `addCategory`/`updateCategory`/`deleteCategory`/`assignMaterialsToCategory`/`removeMaterialFromCategory` with validation, rename cascade to materials + supplier tags, deletion reassignment to `Uncategorized`, audit logging and toasts. New `Categories` ("Category Management") screen for administrators and general management, reachable from the ADMINISTRATION sidebar group and from a "Manage Categories" button in `InventoryView`; left category list + right category detail panel with assigned materials and add/edit/remove material actions. Category event audit records now include timestamp, user name/role, action, description, previous/new values and optional `categoryName`/`affectedMaterials` metadata; Category Management has a **Category History** tab with one clickable card per record and a detail modal showing what changed, who made the change, date/time, previous/updated values, category and materials involved. New modals `CategoryModal`, `AddMaterialsToCategoryModal`; `MaterialModal` got dynamic category options and `defaultCategory`. All category dropdowns/chips/filters now derive from context categories (`InventoryView`, `CategoryBrowser`, `MaterialPickerModal`, `RentalCalendar`, `SuppliersView`). `Material.category` widened from a union to `string`; `Icons.tsx` gained a `tag` icon used for Category Management navigation/UI.
+12. **Category Management for administrators & general management**: dynamic `categories` collection in `AppContext` (`MaterialCategory[]`, seeded with the 10 catalog categories + protected system `Uncategorized`), `manage_categories` permission (allowed for `admin` and `general_management`), context functions `addCategory`/`updateCategory`/`deleteCategory`/`assignMaterialsToCategory`/`removeMaterialFromCategory` with validation, rename cascade to materials + supplier tags, deletion reassignment to `Uncategorized`, audit logging and toasts. New `Categories` ("Category Management") screen for administrators and general management, reachable from the ADMINISTRATION sidebar group and from a "Manage Categories" button in `InventoryView`; left category list + right category detail panel with assigned materials and add/edit/remove material actions. Category event audit records now include timestamp, user name/role, action, description, previous/new values and optional `categoryName`/`affectedMaterials` metadata; Category Management has a **Category History** tab with one clickable card per record and a detail modal showing what changed, who made the change, date/time, previous/updated values, category and materials involved. New modals `CategoryModal`, `AddMaterialsToCategoryModal`; `MaterialModal` got dynamic category options and `defaultCategory`. All category dropdowns/chips/filters now derive from context categories (`InventoryView`, `CategoryBrowser`, `MaterialPickerModal`, `RentalCalendar`, `SuppliersView`). `Material.category` widened from a union to `string`; `Icons.tsx` gained a `tag` icon used for Category Management navigation/UI.
+
+13. **Material Rental Request & Approval Workflow** (new in this change): added `rentalRequests` state + seed data; permissions `manage_rental_requests` (admin/GM), `review_rental_requests` (accountant, admin), `issue_rental_requests` (stock manager, admin); GM/Admin submit requests with purpose, rental period, customer, actual price, quoted price, notes and material lines linked to existing `materialId`s and individual `unitIds`; requests get unique `REQ-2025-nnn` IDs and statuses Pending Approval → Under Review / Approved / Rejected → Returned; Accountant review modal supports Approve/Confirm, Request Review (with comments back to GM/Admin, who can Edit & Resubmit) and Reject (with reason); full per-request history timeline (submitter, reviewer, decisions, comments, timestamps); unread-update notification count on Sidebar (`Rental Requests` / `Rental Approvals`) and Topbar bell, highlighted amber request cards with sorted unread-first ordering; Stock Manager sees only Accountant-approved requests and processes them (`issueRentalRequest`) which creates an active rental + Unpaid invoice, deducts `physicallyAvailable`, increments `rentedOut`, materializes/marks linked tracked units `Rented`, and marks the request issued; return check-in/restock flows mark the linked request `Returned` and release units. New module `RentalRequests` wired in `App.tsx`, `Sidebar.tsx`, `Topbar.tsx`; new files `RentalRequestsView`, `RentalRequestModal`, `RentalRequestReviewModal`, `RentalRequestDetailDrawer`, `src/utils/rentalRequestUtils.ts`.
 
 ### 4.3 Removed/legacy items to be aware of
 - `StockMovementModal`, `StockHistoryDrawer` and `VerbalAgreementModal` were removed in `a544fe1`; the corresponding context functions `recordStockMovement` and `recordVerbalAgreement` remain but have **no UI entry point**.
@@ -446,6 +465,7 @@ User/role functions:
 - **No direct stock overwrite:** prefer context actions to direct `updateMaterial` edits for transactional flows; `MaterialModal` is the only current direct stock editor.
 - **Audit & toast:** all state-changing context functions should log an audit entry and show a toast (follow existing signature/action naming, e.g., uppercase snake action names).
 - **Categories are dynamic:** do not hardcode category arrays in new UI. Read `categories` from `useApp()`, use `category.name` for `Material.category` values, and include the `"All"` option where relevant. The `Uncategorized` system category (`isSystem: true`) must remain protected: it cannot be renamed/deleted, and `deleteCategory` / `removeMaterialFromCategory` move materials there instead of deleting them. Category changes are available to administrators and general management via `can("manage_categories")`; rename cascades through materials and supplier category tags, delete strips the name from supplier tags.
+- **Rental request workflow invariants:** only GM/Admin (`manage_rental_requests`) submit/resubmit requests; only the Accountant (`review_rental_requests`) can approve, request review, or reject; only the Stock Manager (`issue_rental_requests`) can process approved requests into rentals. Requests must stay linked to existing `materialId`s and individual `unitIds`; creation, resubmission and issuance all re-validate availability via `checkRentalRequestAvailability` (blocking unavailable, already-rented, in-repair/inspection and already-requested units for overlapping periods). Only status `Approved` (without `linkedRentalId`) may be issued. Issuance must deduct `physicallyAvailable`, increment `rentedOut`, mark linked units `Rented`, create the active rental + invoice, and set `linkedRentalId`. Accountant/Stock Manager updates set `hasUnreadUpdate: true` for GM/Admin notification; returning the linked rental sets request status `Returned` and releases units.
 - **Reusable selection:** any new form needing materials should embed `MaterialSelectorSection` with the appropriate mode rather than re-implementing item selection. Modes: `rental` (requires `startDate`/`expectedReturnDate` for availability), `sales`, `billing` (replacement value), `maintenance` (single selection via `singleSelection` + `onSelectMaterial`).
 
 ### 5.4 Adding features — practical checklists
@@ -477,6 +497,7 @@ User/role functions:
 - Dashboard (Operational + CEO Executive) and Executive Reports.
 - Inventory: category browser, model catalog (table/grid, filters, search, archived tab), add/edit/archive material, model group overview (inventory/rentals/maintenance/financials), individual units listing/search/filter/copy barcode/edit fields.
 - Rentals: list/calendar (Day/Week/Month/Year), create reservation with live date availability, detail drawer, dispatch to Active, extension with collision detection + GM override, overdue resolution with late fee posting.
+- Rental Requests & Approvals: role-adaptive module for GM/Admin submission with linked material + individual unit IDs, Accountant review inbox (Approve/Confirm, Request Review with comments, Reject with reason), Edit & Resubmit flow, status tracking (Pending Approval, Under Review, Approved, Rejected, Returned), unread-update sidebar/topbar notifications with highlighted cards, complete history drawer, and Stock Manager processing that deducts available stock, marks units rented and creates the rental + invoice; rental return flows mark linked requests Returned.
 - Customers: list/KPIs/search/filter/table-grid, add/edit, 360° drawer.
 - Suppliers: list/KPIs/search/category filter/table-grid, add/edit.
 - Sales: list/KPIs/search/tabs, create order + invoice with tax and gross profit, fulfill order (stock deduction).
@@ -501,6 +522,7 @@ User/role functions:
 | `Dashboard` | `DashboardView` | Yes | Default module. |
 | `Inventory` | `InventoryView` | Yes | Stock manager allowed. |
 | `Rentals` | `RentalsView` | Yes | Stock manager allowed. |
+| `RentalRequests` | `RentalRequestsView` | Yes — all roles (label "Rental Approvals" for Accountant) | Stock manager allowed; Admin/GM submit & resubmit, Accountant reviews, Stock Manager processes approved requests. |
 | `Customers` | `CustomersView` | Yes (hidden for stock_manager) | Blocked for stock_manager in App. |
 | `Suppliers` | `SuppliersView` | Yes (hidden for stock_manager) | Blocked for stock_manager in App. |
 | `Sales` | `SalesView` | Yes | Blocked for stock_manager. |
@@ -545,7 +567,8 @@ User/role functions:
 20. **Customer/supplier gating inconsistencies:** Add Customer, Add Supplier and supplier Edit actions use `can("manage_inventory")` (so the accountant cannot add/edit them; stock managers never reach those views). However, Customer row/grid Edit buttons in `CustomersView.tsx` are **not** permission-gated, so any role that can open Customers (e.g. accountant, driver/courier via sidebar) can edit customers. `SettingsView` saves nothing. `AuditLogView` would show growing in-memory logs but is unreachable.
 21. **Hardcoded counts/strings:** Dashboard note "Across 8 main categories" while seed data has 10 catalog categories (+ Uncategorized); RentalCalendar warehouse filter only lists Central/East (not North Hub); several tables hardcode IDs/values. Category lists themselves are now dynamic (context `categories`), and deleting/renaming categories cascades as documented in §3.5; note suppliers created/edited before a rename still get updated by the cascade only if their `suppliedCategories` contains the old exact name.
 22. **No tests/lint:** only `format` and build scripts exist.
-23. **Docs mismatch:** `docs/CLIENT_SYSTEM_DOCUMENTATION.md` references files/modules that don't exist (`FinanceView.tsx`, `ProcurementView.tsx`, `TransfersView.tsx`, `InvoiceModal.tsx`, `DepositModal.tsx`, `GrnModal.tsx`, etc.) and features not implemented (procurement, transfers, PDF viewer, depreciation, verbal agreement UI, etc.). Use this `AGENT.md` and the source as truth.
+23. **Rental request issuance simplifications:** issued requests create an immediately `Active` rental (starting at the request's start date) with `quotedPrice` as subtotal/total, zero tax/transport/deposit, and an `Unpaid` invoice; no delivery task or deposit record is created. The request status remains `Approved` (with `linkedRentalId`/`issuedBy/At`) while the rental is outstanding, then becomes `Returned` only through `processReturnCheckIn` (all lines fully returned) or `restockRentalToInventory`; `updateRentalStatus(..., "Returned")` does not sync requests. Issuance materializes stored `trackedItems` for affected materials (using derived units when needed), so later normal (non-request) rental flows that only change material counters will not update those stored per-unit statuses for that material. Request-generated availability uses derived individual units, so existing seeded rentals that do not carry `unitIds` are accounted for by quantity/date overlap rather than by specific unit ID.
+24. **Docs mismatch:** `docs/CLIENT_SYSTEM_DOCUMENTATION.md` references files/modules that don't exist (`FinanceView.tsx`, `ProcurementView.tsx`, `TransfersView.tsx`, `InvoiceModal.tsx`, `DepositModal.tsx`, `GrnModal.tsx`, etc.) and features not implemented (procurement, transfers, PDF viewer, depreciation, verbal agreement UI, etc.). Use this `AGENT.md` and the source as truth.
 
 ### 6.5 Mock data snapshot (for quick orientation)
 - **Users:** Jordan Miller (admin, `usr-01`), Elena Rostova (general_management, `usr-02`), Maya Chen (stock_manager, `usr-03`, default logged-in), Eric James (driver, `usr-04`), Sam Swift (courier, `usr-05`), Alicia Morgan (accountant, `usr-06`). All Active.
@@ -584,6 +607,7 @@ User/role functions:
 | Change per-unit generation/analytics | `src/utils/inventoryUtils.ts`, `src/components/inventory/IndividualUnitsView.tsx`, `ModelGroupOverviewModal.tsx` |
 | Availability / overlap logic | `src/context/AppContext.tsx` (`checkMaterialAvailability`), used by `RentalReservationModal`, `MaterialPickerModal`, `MaterialSelectorSection`, `RentalExtensionModal` |
 | Rental lifecycle / inventory effects | `AppContext` (`createRentalReservation`, `updateRentalStatus`, `extendRental`, `resolveOverdueRental`, `processReturnCheckIn`, `restockRentalToInventory`); UI in `src/components/rentals/*`, `src/components/maintenance/*` |
+| Rental request & approval workflow | `AppContext` (`rentalRequests`, `checkRentalRequestAvailability`, `createRentalRequest`, `reviewRentalRequest`, `resubmitRentalRequest`, `issueRentalRequest`, `markRentalRequestRead`, return-sync helpers, `can`), `src/types/index.ts` (`RentalRequest*`), `src/data/mockData.ts` (`initialRentalRequests`), `src/components/rentals/RentalRequestsView.tsx`, `RentalRequestModal.tsx`, `RentalRequestReviewModal.tsx`, `RentalRequestDetailDrawer.tsx`, `src/utils/rentalRequestUtils.ts`, `src/App.tsx`, `src/components/common/Sidebar.tsx`, `Topbar.tsx` |
 | Reusable material picker behavior | `src/components/common/MaterialPickerModal.tsx`, `MaterialSelectorSection.tsx` |
 | Sales / invoice / deposit math | `src/context/AppContext.tsx`, `src/components/sales/*`, `src/components/billing/*` |
 | Maintenance & damage flows | `AppContext` (`createDamageReport`, `createWorkOrder`, `updateWorkOrderStatus`), `src/components/maintenance/*` |

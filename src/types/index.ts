@@ -194,6 +194,7 @@ export interface RentalItemLine {
   returnedQuantity: number;
   missingQuantity: number;
   damagedQuantity: number;
+  unitIds?: string[];
 }
 
 export interface RentalReservation {
@@ -228,6 +229,7 @@ export interface RentalReservation {
   notes: string;
   isOverdue: boolean;
   overdueDays?: number;
+  rentalRequestId?: string;
   extensionHistory?: {
     originalReturnDate: string;
     newReturnDate: string;
@@ -235,6 +237,74 @@ export interface RentalReservation {
     approvedBy: string;
     date: string;
   }[];
+}
+
+export type RentalRequestStatus =
+  | "Pending Approval"
+  | "Under Review"
+  | "Approved"
+  | "Rejected"
+  | "Returned";
+
+export interface RentalRequestMaterialLine {
+  materialId: string;
+  materialCode: string;
+  materialName: string;
+  category: string;
+  quantity: number;
+  dailyRate: number;
+  unitIds: string[];
+}
+
+export interface RentalRequestHistoryEvent {
+  id: string;
+  timestamp: string;
+  actorName: string;
+  actorRole: UserRole;
+  action:
+    | "Submitted"
+    | "Approved"
+    | "Review Requested"
+    | "Rejected"
+    | "Resubmitted"
+    | "Rental Issued"
+    | "Returned";
+  fromStatus?: RentalRequestStatus;
+  toStatus?: RentalRequestStatus;
+  comment?: string;
+}
+
+export interface RentalRequest {
+  id: string;
+  status: RentalRequestStatus;
+  requestedById: string;
+  requestedByName: string;
+  requestedByRole: UserRole;
+  submittedAt: string;
+  updatedAt: string;
+  customerId: string;
+  customerName: string;
+  purpose: string;
+  startDate: string;
+  expectedReturnDate: string;
+  rentalDurationDays: number;
+  materials: RentalRequestMaterialLine[];
+  actualPrice: number;
+  quotedPrice: number;
+  notes: string;
+  reviewedByName?: string;
+  reviewedByRole?: UserRole;
+  reviewedAt?: string;
+  reviewComment?: string;
+  hasUnreadUpdate: boolean;
+  lastUpdateByRole?: UserRole;
+  lastUpdateMessage?: string;
+  linkedRentalId?: string;
+  linkedReservationNumber?: string;
+  issuedByName?: string;
+  issuedAt?: string;
+  returnedAt?: string;
+  history: RentalRequestHistoryEvent[];
 }
 
 export type DeliveryStatus =
@@ -427,7 +497,7 @@ export interface AuditLog {
   user: string;
   userRole: UserRole;
   action: string;
-  module: "Inventory" | "Rentals" | "Customers" | "Logistics" | "Sales" | "Billing" | "Maintenance" | "Security";
+  module: "Inventory" | "Rentals" | "Customers" | "Logistics" | "Sales" | "Billing" | "Maintenance" | "Security" | "Rental Requests";
   recordId: string;
   recordDescription: string;
   previousValue?: string;

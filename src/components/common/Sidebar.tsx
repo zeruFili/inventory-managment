@@ -15,12 +15,27 @@ export const Sidebar: React.FC<SidebarProps> = ({
   isOpenMobile = false,
   onCloseMobile,
 }) => {
-  const { currentUser, rentals, materials, showToast, can } = useApp();
+  const { currentUser, rentals, materials, rentalRequests, showToast, can } = useApp();
 
   const overdueCount = rentals.filter((r) => r.isOverdue || r.status === "Overdue").length;
   const lowStockCount = materials.filter((m) => m.physicallyAvailable <= m.lowStockThreshold).length;
   const isStockManager = currentUser.role === "stock_manager";
+  const isAccountant = currentUser.role === "accountant";
+  const isAdminOrGM = currentUser.role === "admin" || currentUser.role === "general_management";
   const canManageCategories = can("manage_categories");
+
+  const updatedRequestCount = rentalRequests.filter((r) => r.hasUnreadUpdate).length;
+  const pendingRequestCount = rentalRequests.filter((r) => r.status === "Pending Approval").length;
+  const awaitingIssueRequestCount = rentalRequests.filter(
+    (r) => r.status === "Approved" && !r.linkedRentalId
+  ).length;
+  const requestNotificationCount = isAdminOrGM
+    ? updatedRequestCount
+    : isAccountant
+    ? pendingRequestCount
+    : isStockManager
+    ? awaitingIssueRequestCount
+    : 0;
 
   const allNavGroups: {
     label: string;
@@ -32,6 +47,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
         { id: "Dashboard", label: "Dashboard", icon: "grid" },
         { id: "Inventory", label: "Inventory & Stock", icon: "box", badge: lowStockCount > 0 ? lowStockCount : undefined },
         { id: "Rentals", label: "Rentals & Calendar", icon: "calendar", badge: overdueCount > 0 ? overdueCount : undefined },
+        {
+          id: "RentalRequests",
+          label: isAccountant ? "Rental Approvals" : "Rental Requests",
+          icon: "fileText",
+          badge: requestNotificationCount > 0 ? requestNotificationCount : undefined,
+        },
         { id: "Customers", label: "Customers", icon: "users" },
         { id: "Suppliers", label: "Suppliers", icon: "package" },
       ],

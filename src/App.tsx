@@ -16,6 +16,7 @@ import UsersRolesView from "./components/admin/UsersRolesView";
 import CategoryManagementView from "./components/inventory/CategoryManagementView";
 import MaterialModal from "./components/inventory/MaterialModal";
 import RentalReservationModal from "./components/rentals/RentalReservationModal";
+import RentalRequestsView from "./components/rentals/RentalRequestsView";
 
 function AppContent() {
   const { toast, currentUser, can } = useApp();
@@ -71,6 +72,7 @@ function AppContent() {
           onSearch={setGlobalSearch}
           onOpenNewRental={() => setIsNewRentalOpen(true)}
           onToggleMobileMenu={() => setIsMobileMenuOpen((prev) => !prev)}
+          onNavigate={setActiveModule}
         />
 
         <main className="p-3.5 sm:p-5 md:p-6 lg:p-8 max-w-[1600px] w-full mx-auto flex-1">
@@ -85,6 +87,10 @@ function AppContent() {
           {activeModule === "Inventory" && <InventoryView onNavigate={setActiveModule} />}
 
           {activeModule === "Rentals" && <RentalsView />}
+
+          {activeModule === "RentalRequests" && (
+            <RentalRequestsView onNavigate={setActiveModule} />
+          )}
 
           {activeModule === "Customers" && !isStockManager && <CustomersView />}
 
