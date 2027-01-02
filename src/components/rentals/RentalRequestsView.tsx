@@ -9,9 +9,20 @@ import RentalRequestModal from "./RentalRequestModal"
 import RentalRequestReviewModal from "./RentalRequestReviewModal"
 import RentalRequestDetailDrawer from "./RentalRequestDetailDrawer"
 import {
+  REQUEST_HISTORY_ACTION_TONE,
   REQUEST_STATUS_TONE,
   formatRoleLabel,
 } from "../../utils/rentalRequestUtils"
+
+const ACTION_SECTION: Record<string, string> = {
+  Submitted: "border-sky-200 bg-sky-50/70 border-l-sky-500",
+  Resubmitted: "border-purple-200 bg-purple-50/70 border-l-purple-500",
+  Approved: "border-emerald-200 bg-emerald-50/70 border-l-emerald-500",
+  "Review Requested": "border-amber-200 bg-amber-50/70 border-l-amber-500",
+  Rejected: "border-rose-200 bg-rose-50/70 border-l-rose-500",
+  "Rental Issued": "border-lime-200 bg-lime-50/70 border-l-lime-500",
+  Returned: "border-gray-200 bg-gray-100/70 border-l-gray-400",
+}
 
 interface RentalRequestsViewProps {
   onNavigate?: (module: string) => void
@@ -52,13 +63,6 @@ const RentalRequestCard: React.FC<RentalRequestCardProps> = ({
     0,
   )
   const margin = request.quotedPrice - request.actualPrice
-
-  const commentTone =
-    request.status === "Rejected"
-      ? "bg-rose-50 border-rose-200 text-rose-900"
-      : request.status === "Under Review"
-        ? "bg-amber-50 border-amber-200 text-amber-900"
-        : "bg-emerald-50 border-emerald-200 text-emerald-900"
 
   return (
     <div
@@ -195,37 +199,55 @@ const RentalRequestCard: React.FC<RentalRequestCardProps> = ({
         ))}
       </div>
 
-      {/* Unread Update Callout */}
-      {isUnread && request.lastUpdateMessage && (
-        <div className="mt-3 p-2.5 rounded-xl bg-amber-100/80 border border-amber-300 text-[11px] text-amber-950 flex items-start gap-2">
-          <Icon name="bell" size={13} className="mt-0.5 shrink-0" />
-          <div>
-            <strong className="block text-[10px] uppercase tracking-wider">
-              Update from{" "}
-              {formatRoleLabel(
-                request.lastUpdateByRole || request.requestedByRole,
-              )}
-            </strong>
-            <span>{request.lastUpdateMessage}</span>
-          </div>
+      {/* Request Updates Timeline */}
+      <div className="mt-3">
+        <div className="flex items-center justify-between mb-1.5">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400">
+            Request Updates
+          </span>
+          <span className="text-[10px] text-gray-400">
+            {request.history.length} event(s)
+          </span>
         </div>
-      )}
-
-      {/* Accountant Comment */}
-      {!isUnread &&
-        request.reviewComment &&
-        request.status !== "Pending Approval" &&
-        request.status !== "Returned" && (
-          <div
-            className={`mt-3 p-2.5 rounded-xl border text-[11px] ${commentTone}`}
-          >
-            <strong className="block text-[10px] uppercase tracking-wider">
-              Accountant Comment · {request.reviewedByName} ·{" "}
-              {request.reviewedAt}
-            </strong>
-            <span>{request.reviewComment}</span>
-          </div>
-        )}
+        <div className="space-y-2">
+          {request.history.map((event) => (
+            <div
+              key={event.id}
+              className={`rounded-xl border border-l-4 p-3 text-[11px] ${
+                ACTION_SECTION[event.action] ||
+                "border-gray-200 bg-gray-50 border-l-gray-400"
+              }`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-1.5">
+                <Badge
+                  tone={REQUEST_HISTORY_ACTION_TONE[event.action] || "gray"}
+                  size="sm"
+                >
+                  {event.action}
+                </Badge>
+                <span className="text-[10px] text-gray-500 font-mono">
+                  {event.timestamp}
+                </span>
+              </div>
+              <div className="mt-1.5 text-gray-700">
+                <strong className="text-gray-900">{event.actorName}</strong>{" "}
+                <span className="text-gray-500">
+                  · {formatRoleLabel(event.actorRole)}
+                </span>
+              </div>
+              {(event.fromStatus || event.toStatus) && (
+                <div className="text-[10px] text-gray-500 mt-0.5">
+                  {event.fromStatus ? `${event.fromStatus} → ` : "→ "}
+                  <strong className="text-gray-800">{event.toStatus}</strong>
+                </div>
+              )}
+              {event.comment && (
+                <p className="text-gray-600 mt-1.5">{event.comment}</p>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
 
       {/* Footer Actions */}
       <div className="mt-4 pt-3 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2">
@@ -359,18 +381,15 @@ export const RentalRequestsView: React.FC<RentalRequestsViewProps> = ({
     }
     return [
       { key: "All", label: "All Requests" },
-      ...(isAdminOrGM ? [{ key: "Updated", label: "Updated" }] : []),
       { key: "Pending Approval", label: "Pending Approval" },
       { key: "Under Review", label: "Under Review" },
       { key: "Approved", label: "Approved" },
       { key: "Rejected", label: "Rejected" },
     ]
-  }, [isStockManager, isAdminOrGM])
+  }, [isStockManager])
 
   const countForTab = (tab: string) => {
     if (tab === "All") return visibleRequests.length
-    if (tab === "Updated")
-      return visibleRequests.filter((r) => r.hasUnreadUpdate).length
     if (tab === "Awaiting Issue") {
       return visibleRequests.filter(
         (r) => r.status === "Approved" && !r.linkedRentalId,
@@ -389,7 +408,6 @@ export const RentalRequestsView: React.FC<RentalRequestsViewProps> = ({
     return visibleRequests
       .filter((r) => {
         if (activeTab === "All") return true
-        if (activeTab === "Updated") return isAdminOrGM && r.hasUnreadUpdate
         if (activeTab === "Awaiting Issue") {
           return r.status === "Approved" && !r.linkedRentalId
         }
@@ -437,7 +455,6 @@ export const RentalRequestsView: React.FC<RentalRequestsViewProps> = ({
   const requestToIssue =
     rentalRequests.find((r) => r.id === requestToIssueId) || null
 
-  const updatedCount = rentalRequests.filter((r) => r.hasUnreadUpdate).length
   const pendingCount = rentalRequests.filter(
     (r) => r.status === "Pending Approval",
   ).length
@@ -539,39 +556,16 @@ export const RentalRequestsView: React.FC<RentalRequestsViewProps> = ({
           />
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          {isAdminOrGM ? (
-            <StatCard
-              title="Updated Requests"
-              value={updatedCount}
-              note="Accountant / Stock updates to review"
-              trend={updatedCount > 0 ? "alert" : "neutral"}
-              icon="bell"
-              tone="red"
-              onClick={() => setActiveTab("Updated")}
-            />
-          ) : (
-            <StatCard
-              title="Pending Approval"
-              value={pendingCount}
-              note="Incoming requests awaiting your review"
-              trend={pendingCount > 0 ? "alert" : "neutral"}
-              icon="clock"
-              tone="yellow"
-              onClick={() => setActiveTab("Pending Approval")}
-            />
-          )}
-          {isAdminOrGM && (
-            <StatCard
-              title="Pending Approval"
-              value={pendingCount}
-              note="Waiting for Accountant review"
-              trend="neutral"
-              icon="clock"
-              tone="yellow"
-              onClick={() => setActiveTab("Pending Approval")}
-            />
-          )}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+          <StatCard
+            title="Pending Approval"
+            value={pendingCount}
+            note="Awaiting Accountant review"
+            trend="neutral"
+            icon="clock"
+            tone="yellow"
+            onClick={() => setActiveTab("Pending Approval")}
+          />
           <StatCard
             title="Under Review"
             value={underReviewCount}
@@ -590,25 +584,6 @@ export const RentalRequestsView: React.FC<RentalRequestsViewProps> = ({
             tone="green"
             onClick={() => setActiveTab("Approved")}
           />
-        </div>
-      )}
-
-      {isAdminOrGM && updatedCount > 0 && (
-        <div className="p-3 rounded-2xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-          <div className="flex items-start gap-2 text-amber-950">
-            <Icon name="bell" size={15} className="mt-0.5 shrink-0" />
-            <span>
-              <strong>{updatedCount} rental request(s) have new updates</strong>{" "}
-              from the Accountant (or Stock Manager). Updated cards are
-              highlighted below.
-            </span>
-          </div>
-          <button
-            onClick={() => setActiveTab("Updated")}
-            className="self-start sm:self-auto px-2.5 py-1 text-[11px] font-bold text-amber-950 bg-amber-200 hover:bg-amber-300 rounded-lg transition-colors shrink-0"
-          >
-            Show Updated
-          </button>
         </div>
       )}
 
@@ -633,11 +608,9 @@ export const RentalRequestsView: React.FC<RentalRequestsViewProps> = ({
                   {count > 0 && (
                     <span
                       className={`px-1.5 py-0.2 rounded-full text-[10px] ${
-                        tab.key === "Updated"
-                          ? "bg-amber-400 text-emerald-950"
-                          : isActive
-                            ? "bg-white/20 text-white"
-                            : "bg-gray-100 text-gray-600"
+                        isActive
+                          ? "bg-white/20 text-white"
+                          : "bg-gray-100 text-gray-600"
                       }`}
                     >
                       {count}
