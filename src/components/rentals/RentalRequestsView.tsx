@@ -359,6 +359,9 @@ export const RentalRequestsView: React.FC<RentalRequestsViewProps> = ({
     null,
   )
   const [requestToIssueId, setRequestToIssueId] = useState<string | null>(null)
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false)
+  const [historyFrom, setHistoryFrom] = useState("")
+  const [historyTo, setHistoryTo] = useState("")
 
   useEffect(() => {
     setActiveTab(isAccountant ? "Pending Approval" : "All")
@@ -446,6 +449,28 @@ export const RentalRequestsView: React.FC<RentalRequestsViewProps> = ({
       })
   }, [visibleRequests, activeTab, search, isAdminOrGM])
 
+  const historyRequests = useMemo(() => {
+    return rentalRequests
+      .filter((r) => {
+        const isRequester = r.requestedById === currentUser.id
+        const actedOn = r.history.some((e) => e.actorName === currentUser.name)
+        return isRequester || actedOn
+      })
+      .filter((r) => {
+        const first = r.submittedAt.slice(0, 10)
+        const last = r.updatedAt.slice(0, 10)
+        if (historyFrom && last < historyFrom) return false
+        if (historyTo && first > historyTo) return false
+        return true
+      })
+      .sort(
+        (a, b) =>
+          b.updatedAt.localeCompare(a.updatedAt) ||
+          b.submittedAt.localeCompare(a.submittedAt) ||
+          b.id.localeCompare(a.id),
+      )
+  }, [rentalRequests, currentUser.id, currentUser.name, historyFrom, historyTo])
+
   const selectedRequest =
     rentalRequests.find((r) => r.id === selectedRequestId) || null
   const requestToEdit =
@@ -521,6 +546,13 @@ export const RentalRequestsView: React.FC<RentalRequestsViewProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            onClick={() => setIsHistoryOpen(true)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-emerald-950 bg-white border border-emerald-200 rounded-lg hover:bg-emerald-50 transition-colors shadow-xs"
+          >
+            <Icon name="clock" size={14} />
+            History
+          </button>
           {canSubmit && (
             <button
               onClick={() => setIsCreateOpen(true)}
@@ -825,6 +857,111 @@ export const RentalRequestsView: React.FC<RentalRequestsViewProps> = ({
             </div>
           </div>
         )}
+      </Modal>
+
+      {/* History Modal */}
+      <Modal
+        isOpen={isHistoryOpen}
+        onClose={() => setIsHistoryOpen(false)}
+        title="Request History"
+        subtitle="Review your previously submitted rental requests and the requests you have received."
+        badge="RENTAL REQUEST ACTIVITY · ALL ROLES"
+        maxWidth="5xl"
+      >
+        <div className="space-y-4 text-xs">
+          {/* Date / period filter */}
+          <div className="p-3 rounded-2xl bg-gray-50 border border-gray-200">
+            <div className="flex items-center gap-2 mb-2.5">
+              <Icon name="calendar" size={14} className="text-gray-500" />
+              <span className="font-bold text-gray-700">
+                Filter by date period
+              </span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label className="block">
+                <span className="text-[10px] font-bold text-gray-500 uppercase block mb-1">
+                  From
+                </span>
+                <input
+                  type="date"
+                  value={historyFrom}
+                  onChange={(e) => setHistoryFrom(e.target.value)}
+                  className="w-full text-xs font-medium px-3 py-2 border border-gray-200 rounded-lg bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 outline-none"
+                />
+              </label>
+              <label className="block">
+                <span className="text-[10px] font-bold text-gray-500 uppercase block mb-1">
+                  To
+                </span>
+                <input
+                  type="date"
+                  value={historyTo}
+                  onChange={(e) => setHistoryTo(e.target.value)}
+                  className="w-full text-xs font-medium px-3 py-2 border border-gray-200 rounded-lg bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 outline-none"
+                />
+              </label>
+            </div>
+            {(historyFrom || historyTo) && (
+              <button
+                onClick={() => {
+                  setHistoryFrom("")
+                  setHistoryTo("")
+                }}
+                className="mt-2.5 inline-flex items-center gap-1 text-[11px] font-bold text-emerald-900 hover:text-emerald-700 transition-colors"
+              >
+                <Icon name="close" size={12} /> Clear filter
+              </button>
+            )}
+          </div>
+
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
+              {historyRequests.length} request(s)
+            </span>
+            <span className="text-[10px] text-gray-400">
+              Organized newest first
+            </span>
+          </div>
+
+          {historyRequests.length > 0 ? (
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+              {historyRequests.map((request) => (
+                <RentalRequestCard
+                  key={request.id}
+                  request={request}
+                  highlightUnread={false}
+                  hideFinance={isStockManager}
+                  canSubmit={false}
+                  canReview={false}
+                  canIssue={false}
+                  onOpen={(r) => {
+                    setIsHistoryOpen(false)
+                    openRequest(r)
+                  }}
+                  onReview={() => {}}
+                  onResubmit={() => {}}
+                  onIssue={() => {}}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="bg-white rounded-2xl border border-gray-200 p-10 text-center">
+              <Icon
+                name="clock"
+                size={34}
+                className="mx-auto text-gray-300 mb-2"
+              />
+              <strong className="block text-gray-800 text-sm font-bold font-display">
+                No request history found
+              </strong>
+              <p className="text-xs text-gray-500 mt-1">
+                {historyFrom || historyTo
+                  ? "No requests match your selected date period."
+                  : "You don't have any submitted or received rental requests yet."}
+              </p>
+            </div>
+          )}
+        </div>
       </Modal>
 
       {/* Detail Drawer */}
