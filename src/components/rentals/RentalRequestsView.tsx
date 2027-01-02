@@ -364,7 +364,6 @@ export const RentalRequestsView: React.FC<RentalRequestsViewProps> = ({
       { key: "Under Review", label: "Under Review" },
       { key: "Approved", label: "Approved" },
       { key: "Rejected", label: "Rejected" },
-      { key: "Returned", label: "Returned" },
     ]
   }, [isStockManager, isAdminOrGM])
 
@@ -448,9 +447,6 @@ export const RentalRequestsView: React.FC<RentalRequestsViewProps> = ({
   const approvedCount = rentalRequests.filter(
     (r) => r.status === "Approved",
   ).length
-  const returnedCount = rentalRequests.filter(
-    (r) => r.status === "Returned",
-  ).length
   const awaitingIssueCount = rentalRequests.filter(
     (r) => r.status === "Approved" && !r.linkedRentalId,
   ).length
@@ -522,7 +518,7 @@ export const RentalRequestsView: React.FC<RentalRequestsViewProps> = ({
 
       {/* Role-specific KPI Strip */}
       {isStockManager ? (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
           <StatCard
             title="Awaiting Issue"
             value={awaitingIssueCount}
@@ -540,14 +536,6 @@ export const RentalRequestsView: React.FC<RentalRequestsViewProps> = ({
             icon="check"
             tone="green"
             onClick={() => setActiveTab("Issued")}
-          />
-          <StatCard
-            title="Returned"
-            value={returnedCount}
-            note="Rented materials returned to stock"
-            trend="neutral"
-            icon="refresh"
-            tone="blue"
           />
         </div>
       ) : (
@@ -602,17 +590,6 @@ export const RentalRequestsView: React.FC<RentalRequestsViewProps> = ({
             tone="green"
             onClick={() => setActiveTab("Approved")}
           />
-          {!isAdminOrGM && (
-            <StatCard
-              title="Returned"
-              value={returnedCount}
-              note="Materials returned to inventory"
-              trend="neutral"
-              icon="box"
-              tone="lime"
-              onClick={() => setActiveTab("Returned")}
-            />
-          )}
         </div>
       )}
 
